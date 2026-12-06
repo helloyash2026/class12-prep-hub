@@ -1,0 +1,47 @@
+/* Board Prep Hub: topic-level checklist for every chapter (CBSE 2025-26, NCERT headings). TOPICS[subject][chapter index] */
+const _prose=["Read the chapter","Summary in your own words","Theme and message","Characters","Important short answers","Long-answer practice"];
+const _poem=["Read and recite","Central idea","Poetic devices","Key lines explained","Short answers practice"];
+const _write=["Format","Content points","Sample practice","Word-limit check"];
+const _prac=["Regular practice","Teacher feedback","Ready for the exam"];
+const TOPICS={
+ phy:[["Electric charge and its properties","Conductors, insulators, charging by induction","Coulomb's law and superposition","Electric field and field lines","Electric dipole: field on axis and equator","Dipole in a uniform field (torque)","Electric flux","Gauss's law","Gauss's law: line charge, plane sheet, spherical shell"],
+  ["Electric potential and potential difference","Potential of a point charge, dipole, system of charges","Equipotential surfaces; relation between E and V","Potential energy of a system of charges and in an external field","Conductors in electrostatics","Dielectrics and polarisation","Capacitors; parallel-plate capacitor","Effect of a dielectric","Combination of capacitors","Energy stored in a capacitor"],
+  ["Electric current; current in conductors","Ohm's law; drift velocity and mobility","Limitations of Ohm's law","Resistivity; temperature dependence","Electrical energy and power","Cells, emf and internal resistance","Cells in series and parallel","Kirchhoff's rules","Wheatstone bridge"],
+  ["Magnetic force; Lorentz force","Motion in a magnetic field","Biot–Savart law","Field on the axis of a circular loop","Ampere's circuital law","Solenoid","Force between parallel currents; the ampere","Torque on a current loop; magnetic dipole","Moving coil galvanometer; ammeter and voltmeter"],
+  ["Bar magnet and field lines","Bar magnet as an equivalent solenoid","Dipole in a uniform field","Gauss's law for magnetism","Magnetisation and magnetic intensity","Dia-, para- and ferromagnetism"],
+  ["Magnetic flux","Faraday's law","Lenz's law and energy conservation","Motional emf","Self and mutual inductance","AC generator"],
+  ["AC voltage across a resistor","Phasors","AC across an inductor","AC across a capacitor","Series LCR circuit and resonance","Power in AC; power factor; wattless current","Transformers"],
+  ["Displacement current","EM waves: sources and nature","Electromagnetic spectrum and uses"],
+  ["Reflection by spherical mirrors","Refraction and total internal reflection","Refraction at spherical surfaces","Thin lenses: lens maker's formula, power","Combination of lenses","Refraction through a prism","Optical instruments: microscope and telescope"],
+  ["Huygens' principle","Reflection and refraction using wavefronts","Coherent and incoherent sources","Young's double-slit experiment","Diffraction at a single slit"],
+  ["Electron emission","Photoelectric effect: experimental study","Failure of the wave theory","Einstein's photoelectric equation","Photons","Wave nature of matter: de Broglie"],
+  ["Alpha-particle scattering; Rutherford's model","Atomic spectra","Bohr model of hydrogen","Line spectra of hydrogen","de Broglie's explanation of Bohr's postulate"],
+  ["Atomic masses and composition of the nucleus","Size of the nucleus","Mass–energy relation and binding energy","Nuclear force","Nuclear fission and fusion"],
+  ["Metals, semiconductors and insulators (band picture)","Intrinsic semiconductors","Extrinsic: n-type and p-type","p-n junction formation","Diode: forward and reverse bias, V–I characteristics","Diode as a rectifier"]],
+ chem:[["Types of solutions","Expressing concentration","Solubility; Henry's law","Vapour pressure; Raoult's law","Ideal and non-ideal solutions; azeotropes","Colligative properties","Reverse osmosis","Abnormal molar masses; van't Hoff factor"],
+  ["Galvanic cells","Electrode potential; SHE","Nernst equation; E°cell and K","Gibbs energy and cell emf","Conductance and molar conductivity","Variation with concentration; Kohlrausch's law","Electrolysis; Faraday's laws","Batteries and fuel cells","Corrosion"],
+  ["Rate of reaction","Factors affecting rate","Rate law, order and molecularity","Integrated rate equations: zero and first order","Half-life","Pseudo first-order reactions","Arrhenius equation","Effect of a catalyst","Collision theory"],
+  ["Position and electronic configuration","General properties of transition elements","Oxidation states and E° trends","Magnetic properties, colour, catalysis, complexes","K₂Cr₂O₇ and KMnO₄","Lanthanoids and lanthanoid contraction","Actinoids","Applications"],
+  ["Werner's theory","Key terms: ligand, coordination number, sphere","IUPAC nomenclature","Isomerism","Valence bond theory","Crystal field theory","Magnetic properties and colour","Metal carbonyls","Importance and applications"],
+  ["Classification and nomenclature","Nature of the C–X bond","Preparation of haloalkanes and haloarenes","Physical properties","SN1 and SN2; stereochemistry","Elimination; reactions with metals","Reactions of haloarenes","Polyhalogen compounds"],
+  ["Classification and nomenclature","Preparation of alcohols and phenols","Physical properties","Reactions of alcohols","Acidity and reactions of phenols","Ethers: preparation and reactions"],
+  ["Nomenclature; carbonyl group","Preparation of aldehydes and ketones","Physical properties","Nucleophilic addition","Oxidation, reduction, aldol, Cannizzaro","Preparation of carboxylic acids","Acidity of carboxylic acids","Reactions of carboxylic acids"],
+  ["Structure, classification, nomenclature","Preparation of amines","Physical properties","Basic character","Chemical reactions","Diazonium salts: preparation and reactions"],
+  ["Carbohydrates: classification","Glucose and fructose","Disaccharides and polysaccharides","Proteins: amino acids, structure, denaturation","Enzymes","Vitamins","Nucleic acids: DNA and RNA","Hormones"]],
+ math:[["Types of relations","Equivalence relations","One-one and onto functions"],
+  ["Principal value branches","Graphs of inverse trig functions","Elementary properties"],
+  ["Types of matrices","Operations on matrices","Transpose; symmetric and skew-symmetric","Invertible matrices"],
+  ["Determinants up to 3×3","Area of a triangle","Minors and cofactors","Adjoint and inverse","Solving equations by the matrix method"],
+  ["Continuity","Differentiability; chain rule","Derivatives of inverse trig functions","Exponential and logarithmic functions","Logarithmic differentiation","Parametric differentiation","Second-order derivatives"],
+  ["Rate of change","Increasing and decreasing functions","Maxima and minima: first and second derivative tests","Absolute maxima and minima"],
+  ["Integration as anti-derivative","Substitution","Partial fractions","Integration by parts","Special integrals","Definite integrals; fundamental theorem","Properties of definite integrals"],
+  ["Area under simple curves","Area between a curve and a line"],
+  ["Order and degree","General and particular solutions","Variable separable","Homogeneous equations","Linear equations"],
+  ["Types of vectors","Direction cosines and ratios","Addition; scalar multiple; section formula","Dot product; projection","Cross product"],
+  ["Direction cosines and ratios of a line","Equation of a line","Angle between two lines","Shortest distance between two lines"],
+  ["Terms and formulation","Graphical method (corner points)","Bounded and unbounded regions"],
+  ["Conditional probability","Multiplication theorem","Independent events","Total probability; Bayes' theorem","Random variables; probability distribution; mean"]],
+ eng:[["Read passages carefully","Answer factual and inference questions","Vocabulary from context","Timed practice (20 min)"],["Read data and case-based passages","Answer factual and inference questions","Timed practice"],_write,_write,_write,_write,_write,_prose,_prose,_prose,_prose,_prose,_prose,_prose,_prose,_poem,_poem,_poem,_poem,_poem,_prose,_prose,_prose,_prose,_prose,_prose],
+ paint:[["Rajasthani: Mewar, Bundi, Jodhpur, Bikaner, Kishangarh, Jaipur","Pahari: Basohli, Guler, Kangra","Prescribed paintings: title, artist, school","Appreciation practice"],["Mughal: Akbar, Jahangir, Shah Jahan","Deccan: Ahmednagar, Bijapur, Golconda, Hyderabad","Prescribed paintings: title, artist, school","Appreciation practice"],["Bengal School and the national movement","Abanindranath Tagore, Nandalal Bose and others","Prescribed paintings","Appreciation practice"],["Progressive Artists' Group and Calcutta Group","Prescribed paintings, sculptures and prints","Appreciation practice"],_prac,_prac,_prac],
+ mus:[["Alankar","Kan","Meend","Khatka","Murki","Gamak"],["Gram","Murchhana","Alap","Types of tana"],["Prahars","Sandhi prakash ragas","Purva and uttar ragas","Historical development"],["Sangeet Ratnakar","Sangeet Parijat"],["Ustad Faiyaz Khan","Ustad Bade Ghulam Ali Khan","Pt. Krishnarao Shankar Pandit","Pt. Shankar Pandit"],["Jhaptala: thah to chaugun","Rupak: thah to chaugun","Dhamar: thah to chaugun"],["Parts of the tanpura","Tuning steps"],["Raga details","Aroha, avaroha, pakad","Composition in notation","Tanas"],["Raga details","Aroha, avaroha, pakad","Composition in notation","Tanas"],["Raga details","Aroha, avaroha, pakad","Composition in notation","Tanas"],["Recognising phrases","Bhatkhande notation signs","Raga elaboration (about 50 swaras)"],_prac,_prac,_prac,_prac]
+};
