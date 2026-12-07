@@ -1,41 +1,54 @@
-# Class 12 Board Prep Hub
+# Class 12 Study Hub
 
-A study website for CBSE Class 12: notes, NCERT corner, formula sheets, question bank,
-tests and board papers, entrance-exam mocks (JEE, NEET, NDA, CA, CUET, CLAT), revision tools,
-practicals tracker and student accounts.
+All-in-one study app for Class 12, for every stream (Science, Commerce, Arts) and every exam:
+CBSE boards, JEE, NEET, NDA, CA Foundation, CUET and CLAT. Notes, NCERT solutions, formula sheets,
+previous-year questions, chapter tests, full papers, mock tests, revision and progress tracking.
 
-It is a plain static website: no build step and no server code yet.
+Made by **Yash** and **Bhavishya**. The Y and B on the open book in the logo are our initials.
 
-## Put it online with Vercel
+It is a plain static website: no build step and no server code. It can be installed on a phone as an app
+and opens without internet after the first visit.
 
-1. Upload this folder to a GitHub repository (or let Claude push it after you connect GitHub in claude.ai).
+## Folder map
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The page: every screen of the app |
+| `css/style.css` | All styles (dark neon, light and classic dark looks) |
+| `js/app.js` | The app's main code |
+| `js/auth.js` | Student accounts (kept on each device) |
+| `js/math.js` | Draws formulas as real fractions, powers and roots |
+| `js/*.js` | Question banks, notes, NCERT, diagrams and generators |
+| `js/pdfjs.js`, `js/pdfjs-worker.js` | PDF viewer for the paper library (pdf.js 3.11.174) |
+| `icons/` | App icons, favicon and the social share picture |
+| `logo/` | Logo files: `mark.svg`, `logo-dark.svg`, `logo-light.svg` |
+| `screens/` | Screenshots shown when someone installs the app |
+| `manifest.json` | Lets phones install the app (name, icons, colours) |
+| `sw.js` | Makes the app open offline; always fetches fresh files when online |
+| `privacy.html` | Privacy policy (Google Play asks for its link) |
+| `vercel.json` | Security headers for Vercel |
+| `tools/` | `make_sw.py` rewrites `sw.js` if the list of files changes; `build_single_file.py` makes a one-file offline copy |
+
+## Put it online (GitHub + Vercel)
+
+1. Upload everything in this folder to your GitHub repository (folders included).
 2. On vercel.com choose **Add New → Project**, pick the repository and press **Deploy**.
-   Framework preset: **Other**. Build command: leave empty. Output directory: leave empty.
-3. Every time new code is pushed to the repository, Vercel publishes it automatically.
+   Framework preset: **Other**. Build command and output directory: leave empty.
+3. Every time new files are pushed to the repository, Vercel publishes them automatically.
 
-No environment variables are needed yet. Later steps will add:
+## Install as an app
 
-| Variable | Secret? | Where it is used |
-| --- | --- | --- |
-| `SUPABASE_URL` | No (public) | Website: cloud login and saving |
-| `SUPABASE_ANON_KEY` | No (public, protected by database rules) | Website: cloud login and saving |
-| `SUPABASE_SERVICE_ROLE_KEY` | **Yes** | Server functions only |
-| `ANTHROPIC_API_KEY` | **Yes** | AI tutor server function only |
+Open the site in Chrome on Android and tap **Install** on the Home screen card (or ⋮ → **Install app**).
+On iPhone, open it in Safari and tap Share → **Add to Home Screen**.
 
-Secret keys go only into Vercel → Project → Settings → Environment Variables. Never put them in any file in this repository.
+## Google Play (Android app)
 
-## Files
+Package the live site with PWABuilder (pwabuilder.com → Package for stores → Google Play).
+Its download includes `assetlinks.json`: put it in this repository at `.well-known/assetlinks.json`, then add the
+SHA-256 fingerprint from Play Console → App integrity → App signing key certificate.
+Keep the signing key file and its passwords private: never put them in this repository.
 
-- `index.html` – the app (pages, styles and main code)
-- `auth.js` – student accounts (currently saved on each device)
-- `math.js` – draws formulas as real fractions, powers and roots
-- other `*.js` – question banks, notes, diagrams and generators
-- `pdfjs.js`, `pdfjs-worker.js` – PDF viewer for the paper library (pdf.js 3.11.174)
-- `vercel.json` – security headers
-- `tools/build_single_file.py` – makes the offline one-file edition in `dist/`
+## Secrets
 
-## Security headers
-
-`vercel.json` sends standard protective headers. The Content-Security-Policy is in
-"report-only" mode first: it warns in the browser console without blocking anything.
-After checking the live site shows no warnings, it can be switched to enforcing mode.
+No keys are needed. If cloud accounts are added later, secret keys go only into
+Vercel → Project → Settings → Environment Variables, never into any file here.
