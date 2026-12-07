@@ -1,4 +1,4 @@
-/* Board Prep Hub accounts — step 1: accounts kept on this device.
+/* Class 12 Study Hub accounts — step 1: accounts kept on this device.
    Each student gets a username + password and their own saved progress.
    Passwords are never stored: only a salted PBKDF2-SHA256 hash (150,000 rounds).
    The same API (signUp / signIn / signOut / ...) will later be backed by the cloud database. */
