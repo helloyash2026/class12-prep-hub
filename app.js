@@ -302,7 +302,7 @@ function instHelpHTML(){return `<div class="inst-help"><b>How to install</b><ul>
 function renderInstall(){const box=document.getElementById("instBox");if(!box)return;const st=instState();
   if((st!=="prompt"&&st!=="ios")||instLater()){box.innerHTML="";box.hidden=true;return}
   box.hidden=false;
-  box.innerHTML=`<div class="inst"><img class="inst-ic" src="icons/icon-192.png" alt="" width="44" height="44"><div class="inst-t"><b>Install Study Hub as an app</b><small>It opens from your home screen and works without internet.</small></div><div class="inst-b">${st==="prompt"?`<button class="btn small" data-inst="go">Install</button>`:`<button class="btn small" data-inst="how" aria-expanded="${INSTHELP}">How to install</button>`}<button class="btn ghost small" data-inst="later">Not now</button></div></div>${INSTHELP&&st==="ios"?instHelpHTML():""}`}
+  box.innerHTML=`<div class="inst"><img class="inst-ic" src="icon-192.png" alt="" width="44" height="44"><div class="inst-t"><b>Install Study Hub as an app</b><small>It opens from your home screen and works without internet.</small></div><div class="inst-b">${st==="prompt"?`<button class="btn small" data-inst="go">Install</button>`:`<button class="btn small" data-inst="how" aria-expanded="${INSTHELP}">How to install</button>`}<button class="btn ghost small" data-inst="later">Not now</button></div></div>${INSTHELP&&st==="ios"?instHelpHTML():""}`}
 function instTile(){const st=instState();if(!st)return "";
   return `<button class="htile" data-inst="${st==="prompt"?"go":"how"}"${st==="prompt"?"":` aria-expanded="${INSTHELP}"`} style="--i:0"><span class="hti">${icon("install")}</span><span class="htx"><b>Install app</b><small>${st==="prompt"?"Add it to your home screen":"How to add it to your home screen"}</small></span><span class="hgo" aria-hidden="true">›</span></button>${INSTHELP&&st!=="prompt"?instHelpHTML():""}`}
 function instRefresh(){renderInstall();if(curPage()==="me")renderMe()}
@@ -1706,7 +1706,7 @@ function libCtl(k,label){const r=libIdx[k],id="lf-"+k.replace(/[^A-Za-z0-9]/g,""
 function libRefresh(){try{if(document.getElementById("tracker"))renderTracker()}catch(e){}try{renderAllX()}catch(e){}}
 function libCount(prefix){return Object.keys(libIdx).filter(k=>k.startsWith(prefix)).length}
 function loadPdfJs(){const get=()=>window.pdfjsLib||window["pdfjs-dist/build/pdf"];if(get())return Promise.resolve(get());const add=(src,id)=>new Promise((ok,bad)=>{const inl=document.getElementById(id),s=document.createElement("script");if(inl){s.textContent=inl.textContent;document.head.appendChild(s);ok()}else{s.src=src;s.onload=ok;s.onerror=()=>bad(new Error("Could not load the PDF viewer"));document.head.appendChild(s)}});
-  return add("js/pdfjs-worker.js","lazy-pdfworker").then(()=>add("js/pdfjs.js","lazy-pdfjs")).then(()=>{const L=get();if(!L)throw new Error("PDF viewer missing");return L})}
+  return add("pdfjs-worker.js","lazy-pdfworker").then(()=>add("pdfjs.js","lazy-pdfjs")).then(()=>{const L=get();if(!L)throw new Error("PDF viewer missing");return L})}
 let PPV=null;
 function ppvTime(){if(!PPV)return "0:00";const s=Math.floor((PPV.acc+(PPV.run?Date.now()-PPV.t0:0))/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")}
 function solvedKey(k){return k.startsWith("brd|")?["board",k.slice(4)]:["exam",k]}

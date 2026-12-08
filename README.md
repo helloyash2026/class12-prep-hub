@@ -9,25 +9,26 @@ Made by **Yash** and **Bhavishya**. The Y and B on the open book in the logo are
 It is a plain static website: no build step and no server code. It can be installed on a phone as an app
 and opens without internet after the first visit.
 
-## Folder map
+## Files
 
-| Path | What it is |
+Everything sits in one folder, so it uploads to GitHub in one go (Add file → Upload files → choose your files → Ctrl+A).
+
+| File | What it is |
 | --- | --- |
 | `index.html` | The page: every screen of the app |
-| `css/style.css` | All styles (dark neon, light and classic dark looks) |
-| `js/app.js` | The app's main code |
-| `js/auth.js` | Student accounts (kept on each device) |
-| `js/math.js` | Draws formulas as real fractions, powers and roots |
-| `js/*.js` | Question banks, notes, NCERT, diagrams and generators |
-| `js/pdfjs.js`, `js/pdfjs-worker.js` | PDF viewer for the paper library (pdf.js 3.11.174) |
-| `icons/` | App icons, favicon and the social share picture |
-| `logo/` | Logo files: `mark.svg`, `logo-dark.svg`, `logo-light.svg` |
-| `screens/` | Screenshots shown when someone installs the app |
-| `manifest.json` | Lets phones install the app (name, icons, colours) |
+| `style.css` | All styles (dark neon, light and classic dark looks) |
+| `app.js` | The app's main code |
+| `auth.js` | Student accounts (kept on each device) |
+| `math.js` | Draws formulas as real fractions, powers and roots |
+| other `*.js` | Question banks, notes, NCERT, diagrams and generators; `pdfjs.js` and `pdfjs-worker.js` are the PDF viewer (pdf.js 3.11.174) |
+| `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png` | App icons |
+| `og-image.png` | Picture shown when the link is shared |
+| `mark.svg`, `logo-dark.svg`, `logo-light.svg`, `mark-simple.svg` | Logo files |
+| `01-home.webp` … `06-me.webp` | Screenshots shown when someone installs the app |
+| `manifest.json` | Lets phones install the app |
 | `sw.js` | Makes the app open offline; always fetches fresh files when online |
-| `privacy.html` | Privacy policy (Google Play asks for its link) |
+| `privacy.html` | Privacy policy |
 | `vercel.json` | Security headers for Vercel |
-| `tools/` | `make_sw.py` rewrites `sw.js` if the list of files changes; `build_single_file.py` makes a one-file offline copy |
 
 ## Put it online (GitHub + Vercel)
 
