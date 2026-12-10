@@ -1,4 +1,4 @@
-/* Class 12 Study Hub · app code (made by Yash & Bhavishya) */
+/* Class 9–12 Study Hub · app code (made by Yash & Bhavishya) */
 window.__APP=function(){window.__trackOn=true;
 
 const store={get(k,d){let v=null;try{v=localStorage.getItem(k)}catch(e){}if(v==null&&k in window.__MEM)v=window.__MEM[k];try{return v!=null?JSON.parse(v):d}catch(e){return d}},set(k,v){const t=JSON.stringify(v);window.__MEM[k]=t;try{localStorage.setItem(k,t)}catch(e){try{window.__storeFull&&window.__storeFull(k,t,e)}catch(_){}}}};
@@ -29,16 +29,36 @@ const SUBJ={
 SUBJ.mus=MUSDATA.subj;
 /* ---------- STREAMS ---------- */
 Object.entries(window.XSUB||{}).forEach(([k,o])=>{SUBJ[k]={name:o.name,total:o.total,cols:o.cols,units:o.units,formulas:o.facts,tips:o.tips}});
-const STREAMS={
+/* ---------- CLASS (9, 10, 11 or 12): each class has its own subjects, streams and progress ---------- */
+const CLASSES=["9","10","11","12"];
+const CLASS=(()=>{let c=store.get("bph_class",null);c=c==null?null:String(c);if(!CLASSES.includes(c))c=null;if(!c&&store.get("bph_stream",null))c="12";return c})();
+const CLS=CLASS||"12";
+const SKEY=CLS==="12"?"bph_stream":"bph_stream"+CLS;
+const CLSNAME=c=>"Class "+(c||CLS);
+window.CLASS=CLASS;
+try{document.documentElement.dataset.klass=CLS}catch(e){}
+const STREAMS12={
   med:{name:"Medical",sub:"Board (PCB) or NEET UG preparation",icon:"🩺",keys:["phy","chem","bio","eng"],opt:["math"]},
   nonmed:{name:"Non-Medical",sub:"Board (PCM) or JEE Main & Advanced",icon:"⚙️",keys:["phy","chem","math","eng"],opt:[]},
   com:{name:"Commerce",sub:"Board, CA Foundation or CUET",icon:"📊",keys:["acc","bst","eco","eng"],opt:["math"]},
   nda:{name:"NDA (Defence)",sub:"Board (PCM) or NDA exam preparation",icon:"🎖️",keys:["phy","chem","math","eng"],opt:[]},
   arts:{name:"Arts / Humanities",sub:"Board, CUET UG or CLAT",icon:"🎨",keys:["hist","pol","geo","eco","psy","soc","paint","mus","eng"],opt:[]},
   custom:{name:"My own subjects",sub:"Pick any subjects you study",icon:"✏️",keys:[],opt:[]}};
-const STREAM=store.get("bph_stream",null);
-const KEYS=(()=>{const d=["phy","chem","math","eng","paint","mus"];if(!STREAM||!STREAMS[STREAM.id])return d;
-  let k=STREAM.id==="custom"?(STREAM.keys||[]):STREAMS[STREAM.id].keys.concat(STREAM.opt?STREAMS[STREAM.id].opt:[]);k=k.filter(x=>SUBJ[x]);return k.length?k:d})();
+const STREAMS11={
+  med:{name:"Medical",sub:"Class 11 PCB: school exams and an early start on NEET",icon:"🩺",keys:["phy11","chem11","bio11","eng11"],opt:["math11"]},
+  nonmed:{name:"Non-Medical",sub:"Class 11 PCM: school exams and an early start on JEE",icon:"⚙️",keys:["phy11","chem11","math11","eng11"],opt:[]},
+  com:{name:"Commerce",sub:"Class 11: school exams, CA Foundation or CUET basics",icon:"📊",keys:["acc11","bst11","eco11","eng11"],opt:["math11"]},
+  nda:{name:"NDA (Defence)",sub:"Class 11 PCM: school exams and early NDA practice",icon:"🎖️",keys:["phy11","chem11","math11","eng11"],opt:[]},
+  arts:{name:"Arts / Humanities",sub:"Class 11: school exams, CUET or CLAT basics",icon:"🎨",keys:["hist11","pol11","geo11","eco11","eng11"],opt:[]},
+  custom:{name:"My own subjects",sub:"Pick any subjects you study",icon:"✏️",keys:[],opt:[]}};
+const STREAMS10={c10:{name:"Class 10",sub:"CBSE board exam 2027",icon:"🎯",keys:["m10","sc10","ss10","en10"],opt:[]},custom:{name:"My own subjects",sub:"Pick any subjects you study",icon:"✏️",keys:[],opt:[]}};
+const STREAMS9={c9:{name:"Class 9",sub:"Fun learning with the new NCERT books",icon:"🎮",keys:["m9","sc9","ss9","en9","hi9"],opt:[]}};
+const STREAMS=CLS==="9"?STREAMS9:CLS==="10"?STREAMS10:CLS==="11"?STREAMS11:STREAMS12;
+const STREAM=CLS==="9"?(store.get(SKEY,null)||{id:"c9",mode:"board"}):store.get(SKEY,null);
+/* the subjects that belong to the current class (for "My own subjects") */
+function CLASSKEYS(){const X=window.XSUB||{};return Object.keys(SUBJ).filter(k=>{const c=X[k]&&X[k].cls;if(CLS==="12")return !c;if(CLS==="11")return c==="11"||/11$/.test(k);return c===CLS})}
+const KEYS=(()=>{const d={"9":["m9","sc9","ss9","en9","hi9"],"10":["m10","sc10","ss10","en10","hiA10"],"11":["phy11","chem11","math11","eng11"],"12":["phy","chem","math","eng","paint","mus"]}[CLS].filter(x=>SUBJ[x]);if(!STREAM||!STREAMS[STREAM.id])return d;
+  let k=STREAM.id==="custom"?(STREAM.keys||[]):STREAMS[STREAM.id].keys.concat(STREAM.opt?STREAMS[STREAM.id].opt:[]);if(CLS==="10"&&STREAM.id==="c10"&&STREAM.hindi!=="none")k=k.concat(["hi"+(STREAM.hindi==="B"?"B":"A")+"10"]);k=k.filter(x=>SUBJ[x]);return k.length?k:d})();
 (function(){const css=Object.entries(window.XSUB||{}).map(([k,o])=>[k,o.color,o.dark]);const st=document.createElement("style");
   st.textContent=`:root{${css.map(c=>`--${c[0]}:${c[1]};`).join("")}}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${css.map(c=>`--${c[0]}:${c[2]};`).join("")}}}:root[data-theme="dark"]{${css.map(c=>`--${c[0]}:${c[2]};`).join("")}}`;document.head.appendChild(st);
   const anchor=document.getElementById("mus");KEYS.forEach(k=>{if(!document.getElementById(k)){const s=document.createElement("section");s.className="sec";s.id=k;anchor.parentNode.insertBefore(s,anchor.nextSibling)}});})();
@@ -137,18 +157,18 @@ const IMPQ={
 QUIZ.mus=MUSDATA.quiz;PYQ.mus=MUSDATA.pyq;TESTS.mus=MUSDATA.tests;IMPQ.mus=MUSDATA.impq;
 Object.entries(window.XSUB||{}).forEach(([k,o])=>{
   o.bank=o.bank.map(r=>r.length===5?[r[0],r[1],r[2],r[3],0,null,r[4]]:r);BANKRAW[k]=o.bank;const chs=o.units.flatMap(u=>u[2]);
-  const mcq=o.bank.filter(r=>r[1]==="mcq"),wr=o.bank.filter(r=>r[1]!=="mcq");
+  const mcq=o.bank.filter(r=>r[1]==="mcq"),wr=o.bank.filter(r=>r[1]!=="mcq"&&r[7]==null);
   QUIZ[k]=mcq.slice(0,15).map(r=>[r[3],r[4],r[5],r[6]]);
-  PYQ[k]=wr.map(r=>[r[1]==="la"?(o.board[0]===80?6:5):r[1]==="case"?4:r[1]==="sa2"?2:3,chs[r[0]],r[3],r[6]]);
+  PYQ[k]=o.cls?[]:wr.map(r=>[r[1]==="la"?(o.board[0]===80?6:5):r[1]==="case"?4:r[1]==="sa2"?2:3,chs[r[0]],r[3],r[6]]);
   TESTS[k]={mins:20,mcq:mcq.filter((_,i)=>i%2===1).slice(0,8).map(r=>[r[3],r[4],r[5]]),written:wr.filter(r=>r[1]!=="la").slice(0,3).map(r=>[r[3],r[6],r[1]==="sa2"?2:3])};
   IMPQ[k]=o.units.map(u=>[u[0],u[2].map(c=>{const i=chs.indexOf(c),q=wr.filter(r=>r[0]===i).map(r=>r[3]);return q.length?q:[`${c}: key terms, definitions and examples`]}).flat()]);
   if(window.TOPICS){TOPICS[k]=chs.map((c,i)=>{const n=(o.notes||[])[i];const h=n?n.split("\n").filter(l=>l.startsWith("## ")).map(l=>l.slice(3)):[];return h.length?h:["Read the NCERT chapter","Key terms and definitions","Examples and case points","Back-exercise questions"]})}
   if(window.NC&&!window.__ncxs)chs.forEach((c,i)=>{const own=wr.filter(r=>r[0]===i);let n=(o.notes||[])[i];
     if(!n){const m=o.bank.filter(r=>r[0]===i);n=`## Key points\n`+m.map(r=>"- "+(r[1]==="mcq"?r[4][r[5]]+": "+r[6]:r[6])).join("\n")+(m.length?"":"\n- Read the NCERT chapter and make your own notes.")}
-    NC(k,i,null,n,own.map(r=>[r[3],r[6]]))});
+    NC(k,i,null,n,(o.cls?(()=>{const nz=t=>String(t||"").replace(/<[^>]+>/g,"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,""),seen=new Set((((window.NCEX||{})[k]||{})[i]||[]).map(r=>nz(r[1])));return o.bank.filter(r=>{if(r[0]!==i||!["sa2","sa3","sa","la","case"].includes(r[1]))return false;const z=nz(r[3]);if(seen.has(z))return false;seen.add(z);return true})})():own).map(r=>[r[3],r[6]]))});
 });window.__ncxs=true;
 
-const DEF_DATES={phy:"2027-02-16",chem:"2027-02-27",math:"2027-03-09",eng:"2027-03-05",bio:"2027-03-25",acc:"2027-02-23",geo:"2027-02-25",psy:"2027-03-02",eco:"2027-03-16",pol:"2027-03-19",hist:"2027-03-27",soc:"2027-03-30",bst:"2027-04-01",paint:"",mus:""};
+const DEF_DATES={m10:"2027-02-17",sc10:"2027-02-22",en10:"2027-02-26",hiA10:"2027-03-03",hiB10:"2027-03-03",ss10:"2027-03-08",phy:"2027-02-16",chem:"2027-02-27",math:"2027-03-09",eng:"2027-03-05",bio:"2027-03-25",acc:"2027-02-23",geo:"2027-02-25",psy:"2027-03-02",eco:"2027-03-16",pol:"2027-03-19",hist:"2027-03-27",soc:"2027-03-30",bst:"2027-04-01",paint:"",mus:""};
 const escH=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const isoDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v);
 const cleanDates=o=>{const r={};if(o&&typeof o==="object")Object.keys(o).forEach(k=>{if(isoDate(o[k])||o[k]==="")r[k]=o[k]});return r};
@@ -168,23 +188,23 @@ const C=s=>`var(--${s})`;
 /* ---------- NAV ---------- */
 const NAV=(()=>{const MODEX=(STREAM&&STREAM.mode&&STREAM.mode!=="board")?STREAM.mode:"board";
   const acct=["account",(window.BPHAuth&&BPHAuth.available()&&BPHAuth.current())?"My account":"Log in / Sign up"];
-  if(STREAM&&!STREAM.mode&&STREAM.id!=="custom")return [["Start here",[["modes","Board or entrance exam"],["streams","Change stream"]]],["Account",[acct]]];
+  if(STREAM&&!STREAM.mode&&STREAM.id!=="custom")return [["Start here",[["modes","Board or entrance exam"],["streams","Change stream"],["classes","Change class"]]],["Account",[acct]]];
   const subs=KEYS.filter(k=>SUBJ[k]).map(k=>[k,SUBJ[k].name]);
-  if(MODEX!=="board"){const nm={jee:"JEE",neet:"NEET",nda:"NDA",ca:"CA Foundation",cuet:"CUET",clat:"CLAT"}[MODEX],hasRep=["jee","neet","nda"].includes(MODEX),hasRq=["jee","neet","nda","cuet"].includes(MODEX);
+  if(MODEX!=="board"){const nm={jee:"JEE",neet:"NEET",nda:"NDA",ca:"CA Foundation",cuet:"CUET",clat:"CLAT"}[MODEX],hasRep=CLS==="12"&&["jee","neet","nda"].includes(MODEX),hasRq=CLS==="12"&&["jee","neet","nda","cuet"].includes(MODEX);
     return [["Home",[["xhome","Overview"],["myplan","My study plan"]],"home"],
-      ["Learn",[["notes","Short notes"],["ncert","NCERT corner"],["formulas","Formula sheets"],...(["jee","neet"].includes(MODEX)?[["diagrams","Diagram practice"]]:[]),...(["nda","clat","cuet"].includes(MODEX)?[["gk","GK & current affairs"]]:[]),...subs],"learn"],
-      ["Practice",[["xdaily","Daily practice"],...(hasRq?[["repq","Repeated questions (10 yrs)"]]:[]),...(hasRep?[["xtopics","Topics asked again"]]:[]),["xchap","Chapter practice"],["xmock","Mock tests"],...(hasRep?[["xpredict","Predicted paper"]]:[]),["xpast","Papers by year"]],"practice"],
+      ["Learn",[["notes","Short notes"],["ncert","NCERT corner"],["formulas","Formula sheets"],...(["jee","neet"].includes(MODEX)&&CLS==="12"?[["diagrams","Diagram practice"]]:[]),...(["nda","clat","cuet"].includes(MODEX)?[["gk","GK & current affairs"]]:[]),...subs],"learn"],
+      ["Practice",[["xdaily","Daily practice"],...(hasRq?[["repq","Repeated questions (10 yrs)"]]:[]),...(hasRep?[["xtopics","Topics asked again"]]:[]),["xchap","Chapter practice"],["level","Level practice"],["xmock","Mock tests"],...(hasRep?[["xpredict","Predicted paper"]]:[]),["xpast","Papers by year"]],"practice"],
       ["Revise",[["due","Due today"],["mistakes","Revision list"],["hy","High-yield revision"],["flash","Flashcards"],["saved","Saved & doubts"],["weak","Weak chapters"]],"revise"],
       ["Me",[["report","Report card"],["corner","Study corner"],["focus","Focus timer"],["fun","Fun zone"],["relax","Mind relax"],["examinfo",nm+" exam info"],["about","About this app"],["skills","Education skills"],["links",nm+" official links"],acct],"me"]]}
-  return [["Home",[["home","Dashboard"],["planner","Today's plan"],["myplan","My study plan"]],"home"],
+  return [["Home",[["home","Dashboard"],...(CLS==="9"?[["fun","Masti zone 🎮"]]:[]),["planner","Today's plan"],["myplan","My study plan"]],"home"],
     ["Learn",[...subs,["notes","Short notes"],["ncert","NCERT corner"],["formulas","Formula sheets"],...(KEYS.some(k=>["bio","phy","chem"].includes(k))?[["diagrams","Diagram practice"]]:[])],"learn"],
-    ["Practice",[["bank","Question bank"],["impq","Must-do questions"],["repq","Repeated questions (10 yrs)"],["quiz","Quick quiz"],["builder","Chapter & unit tests"],["papers","Full board papers"],["pyq","Board past papers"],["pract","Practicals & projects"]],"practice"],
+    ["Practice",[["bank","Question bank"],["impq","Must-do questions"],...(CLS==="12"?[["repq","Repeated questions (10 yrs)"]]:[]),["quiz","Quick quiz"],["level","Level practice"],...(KEYS.some(k=>k==="acc11"||k==="acc")?[["jlab","Journal Entry Lab"]]:[]),["builder","Chapter & unit tests"],["papers",CLS==="10"||CLS==="12"?"Full board papers":"Full practice papers"],...(CLS==="12"?[["pyq","Board past papers"],["pract","Practicals & projects"]]:[])],"practice"],
     ["Revise",[["due","Due today"],["mistakes","Revision list"],["hy","High-yield revision"],["flash","Flashcards"],["saved","Saved & doubts"],["weak","Weak chapters"]],"revise"],
-    ["Me",[["report","Report card"],["stats","My stats"],["corner","Study corner"],["focus","Focus timer"],["fun","Fun zone"],["relax","Mind relax"],["examinfo","Exam info"],["about","About this app"],["tips","Exam-day tips"],["skills","Education skills"],["links","Board official links"],acct],"me"]]})();
+    ["Me",[["report","Report card"],["stats","My stats"],["corner","Study corner"],["focus","Focus timer"],...(CLS==="9"?[]:[["fun","Fun zone"]]),["relax","Mind relax"],["examinfo","Exam info"],["about","About this app"],["tips","Exam-day tips"],["skills","Education skills"],["links","Board official links"],["classes","Change class"],acct],"me"]]})();
 /* one-line detail under every menu item */
-const NAVDESC={home:"Countdown, progress, focus",planner:"What to study today",myplan:"Week-by-week plan to exam day",due:"Spaced revision",
+const NAVDESC={classes:"Class 9, 10, 11 or 12",home:"Countdown, progress, focus",planner:"What to study today",myplan:"Week-by-week plan to exam day",due:"Spaced revision",
   notes:"Chapter summaries",ncert:"Textbook exercises, solved",formulas:"Every chapter, one sheet",hy:"Last-minute essentials",flash:"Flip and recall",diagrams:"Labelled, with 360° view",
-  bank:"All questions by chapter",impq:"Most important to practise",repq:"Asked again and again",quiz:"10 quick questions",
+  bank:"All questions by chapter",impq:"Most important to practise",repq:"Asked again and again",quiz:"10 quick questions",level:"Easy, medium, hard · 10 each",jlab:"Run a shop, pass every entry",
   builder:"Pick chapters, timed test",papers:"3-hour CBSE pattern",pyq:"Past papers library",pract:"Labs, viva, project dates",
   mistakes:"Wrong and marked questions",saved:"Starred questions and doubts",weak:"Chapters to fix first",report:"Marks by subject",stats:"Accuracy, time, mistakes",
   fun:"Brain games",relax:"Breathing and calm sounds",corner:"Streak and badges",focus:"Pomodoro study timer",tips:"Before and during the exam",skills:"Study methods and careers",
@@ -202,7 +222,9 @@ function navMeta(id){try{
 function updateNavMeta(){document.querySelectorAll(".meta[data-meta]").forEach(el=>{const t=navMeta(el.dataset.meta);if(el.textContent!==t)el.textContent=t})}
 
 const PAGEGROUP={};NAV.forEach(([g,items])=>items.forEach(([id,l])=>PAGEGROUP[id]=[g,l]));
-const ICONS={examinfo:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 11v5.5 M12 7.6v.2",about:"M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h9 M9 8h5",due:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7v5l3 2",hy:"M13 2L4 14h7l-1 8 9-12h-7z",pract:"M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3 M7.5 15h9",account:"M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6",fun:"M8 12h4 M10 10v4 M15 11h.01 M17 13h.01 M7 7h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6H10A4 4 0 0 1 3 13v-2a4 4 0 0 1 4-4z",relax:"M12 21c-5-3-8-7-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 4-3 8-8 11z",skills:"M12 3L2 8l10 5 10-5z M6 10v5c3 2 9 2 12 0v-5",repq:"M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z",myplan:"M4 5h16v15H4z M4 9h16 M8 3v4 M16 3v4 M8 13h3 M8 16h6",report:"M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5",diagrams:"M4 4h7v7H4z M13 13h7v7h-7z M11 7.5h4.5V13",links:"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",flash:"M4 6h12v12H4z M8 3h12v12",saved:"M6 3h12v18l-6-4-6 4z",weak:"M3 3v18h18 M7 14l4-4 3 3 5-6",gk:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18",xhome:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",xdaily:"M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5",xmock:"M9 3h6v3H9z M6 5h12v16H6z M9 11h6 M9 15h4",xpredict:"M3 17l6-6 4 4 8-8 M15 7h6v6",xtopics:"M4 12a8 8 0 1 0 3-6.2 M4 4v5h5",xchap:"M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z M20 5h-6",xpast:"M12 8v4l3 2 M3 12a9 9 0 1 0 3-6.7 M3 4v4h4",com:"M4 20V10 M10 20V4 M16 20v-7 M22 20H2",arts:"M4 20c4 0 6-2 6-5s2-4 4-4 6 1 6-4-5-4-8-4S4 6 4 12z",mistakes:"M4 4h16v16H4z M8 9l3 3 5-5",jeeadv:"M12 3l8 4.5v9L12 21l-8-4.5v-9z",jee:"M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5",neet:"M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z",nda:"M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z",mock:"M9 3h6v3H9z M6 5h12v16H6z M9 11h6 M9 15h4",streams:"M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",notes:"M5 3h11l3 3v15H5z M8 9h8 M8 13h8 M8 17h5",ncert:"M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z M20 5h-6a3 3 0 0 0-3 3 M20 5v13h-6",planner:"M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5 M9 15l2 2 4-4",home:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",help:"M4 5h16v11H9l-5 4z M8 9h8 M8 12h5",formulas:"M6 3h12v18H6z M9 7h6 M9 11h6 M9 15h4",corner:"M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z",plan:"M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5",bank:"M4 7l8-4 8 4-8 4z M4 12l8 4 8-4 M4 17l8 4 8-4",builder:"M10 6h10 M10 12h10 M10 18h10 M4 6l1.5 1.5L8 5 M4 12l1.5 1.5L8 11 M4 18l1.5 1.5L8 17",papers:"M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5",quiz:"M13 2L4 14h7l-1 8 9-12h-7z",pyq:"M12 7v5l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3 4v4h4",tests:"M12 9v4l2 2 M9 2h6 M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z",impq:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",mistakes:"M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7",stats:"M5 20V11 M12 20V4 M19 20v-7",focus:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",tips:"M4 20l4-1 11-11-3-3L5 16z M14 6l3 3"};
+const ICONS={classes:"M12 4L2 9l10 5 10-5z M6 11v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5 M22 9v6",examinfo:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 11v5.5 M12 7.6v.2",about:"M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h9 M9 8h5",due:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7v5l3 2",hy:"M13 2L4 14h7l-1 8 9-12h-7z",pract:"M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3 M7.5 15h9",account:"M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6",fun:"M8 12h4 M10 10v4 M15 11h.01 M17 13h.01 M7 7h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6H10A4 4 0 0 1 3 13v-2a4 4 0 0 1 4-4z",relax:"M12 21c-5-3-8-7-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 4-3 8-8 11z",skills:"M12 3L2 8l10 5 10-5z M6 10v5c3 2 9 2 12 0v-5",repq:"M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z",myplan:"M4 5h16v15H4z M4 9h16 M8 3v4 M16 3v4 M8 13h3 M8 16h6",report:"M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5",diagrams:"M4 4h7v7H4z M13 13h7v7h-7z M11 7.5h4.5V13",links:"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",flash:"M4 6h12v12H4z M8 3h12v12",saved:"M6 3h12v18l-6-4-6 4z",weak:"M3 3v18h18 M7 14l4-4 3 3 5-6",gk:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18",xhome:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",xdaily:"M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5",xmock:"M9 3h6v3H9z M6 5h12v16H6z M9 11h6 M9 15h4",xpredict:"M3 17l6-6 4 4 8-8 M15 7h6v6",xtopics:"M4 12a8 8 0 1 0 3-6.2 M4 4v5h5",xchap:"M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z M20 5h-6",xpast:"M12 8v4l3 2 M3 12a9 9 0 1 0 3-6.7 M3 4v4h4",com:"M4 20V10 M10 20V4 M16 20v-7 M22 20H2",arts:"M4 20c4 0 6-2 6-5s2-4 4-4 6 1 6-4-5-4-8-4S4 6 4 12z",mistakes:"M4 4h16v16H4z M8 9l3 3 5-5",jeeadv:"M12 3l8 4.5v9L12 21l-8-4.5v-9z",jee:"M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5",neet:"M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z",nda:"M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z",mock:"M9 3h6v3H9z M6 5h12v16H6z M9 11h6 M9 15h4",streams:"M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",notes:"M5 3h11l3 3v15H5z M8 9h8 M8 13h8 M8 17h5",ncert:"M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z M20 5h-6a3 3 0 0 0-3 3 M20 5v13h-6",planner:"M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5 M9 15l2 2 4-4",home:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",help:"M4 5h16v11H9l-5 4z M8 9h8 M8 12h5",formulas:"M6 3h12v18H6z M9 7h6 M9 11h6 M9 15h4",corner:"M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z",plan:"M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5",bank:"M4 7l8-4 8 4-8 4z M4 12l8 4 8-4 M4 17l8 4 8-4",builder:"M10 6h10 M10 12h10 M10 18h10 M4 6l1.5 1.5L8 5 M4 12l1.5 1.5L8 11 M4 18l1.5 1.5L8 17",papers:"M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5",quiz:"M13 2L4 14h7l-1 8 9-12h-7z",pyq:"M12 7v5l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3 4v4h4",tests:"M12 9v4l2 2 M9 2h6 M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z",impq:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",mistakes:"M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7",stats:"M5 20V11 M12 20V4 M19 20v-7",focus:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",tips:"M4 20l4-1 11-11-3-3L5 16z M14 6l3 3"};
+ICONS.jlab="M5 3h14v18H5z M9 3v18 M12 8h4 M12 12h4 M12 16h2";
+ICONS.level="M4 20V14h4v6 M10 20V9h4v11 M16 20V4h4v16 M3 20h18";
 const icon=id=>ICONS[id]?`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[id]}"/></svg>`:`<span class="dot"></span>`;
 /* ---------- 5 MAIN SECTIONS + lively bits ---------- */
 Object.assign(ICONS,{learn:"M3 5.5h6a3 3 0 0 1 3 3V20a2.3 2.3 0 0 0-2.3-2.3H3z M21 5.5h-6a3 3 0 0 0-3 3V20a2.3 2.3 0 0 1 2.3-2.3H21z",practice:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9 M12 11.2v1.6 M11.2 12h1.6",revise:"M4.5 12a7.5 7.5 0 0 1 13.2-4.9L20 9.5 M20 4.5v5h-5 M19.5 12a7.5 7.5 0 0 1-13.2 4.9L4 14.5 M4 19.5v-5h5",me:"M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6",modes:"M4 7h11 M4 17h7 M18 7a2 2 0 1 0 0 .01 M14 17a2 2 0 1 0 0 .01 M17 4v6 M13 14v6"});
@@ -281,18 +303,28 @@ function renderRevise(){const box=document.getElementById("revise");if(!box)retu
   <div><h2 class="hubh">Revision tools</h2><div class="hgrid">${items.map(([id,l],i)=>hubTile(id,l,i)).join("")}</div></div></div>`}
 function renderMe(){const box=document.getElementById("me");if(!box)return;const items=grpItems("me"),c=ACCT_OK()&&BPHAuth.current(),[tot,acc]=attTot(),st=streak();
   const mins=Object.values(slog).reduce((a,d)=>a+Object.values(d).reduce((x,y)=>x+y,0),0);let bl=[];try{bl=badgeList()}catch(e){}const got=bl.filter(b=>b[2]).length;
-  const G={prog:["report","stats","corner"],well:["focus","fun","relax"],set:["account"],help:["examinfo","about","tips","skills","links"]},pick=ids=>items.filter(([id])=>ids.includes(id)),rest=items.filter(([id])=>!Object.values(G).flat().includes(id));
-  const sname=STREAM&&STREAMS[STREAM.id]?STREAMS[STREAM.id].name+" · "+({board:"Board",jee:"JEE",neet:"NEET",nda:"NDA",ca:"CA",cuet:"CUET",clat:"CLAT"}[STREAM.mode]||"Board"):"Class 12 · Board";
+  const G={prog:["report","stats","corner"],well:["focus","fun","relax"],set:["account","classes"],help:["examinfo","about","tips","skills","links"]},pick=ids=>items.filter(([id])=>ids.includes(id)),rest=items.filter(([id])=>!Object.values(G).flat().includes(id));
+  const sname=STREAM&&STREAMS[STREAM.id]?STREAMS[STREAM.id].name+" · "+({board:"Board",jee:"JEE",neet:"NEET",nda:"NDA",ca:"CA",cuet:"CUET",clat:"CLAT"}[STREAM.mode]||"Board"):CLSNAME()+" · Board";
+  const sname2=CLSNAME()+(STREAM&&STREAMS[STREAM.id]&&CLS!=="9"&&CLS!=="10"?" · "+sname:"");
   const sec=(t,list,extra)=>list.length||extra?`<div><h2 class="hubh">${t}</h2><div class="hgrid">${list.map(([id,l],i)=>hubTile(id,l,i)).join("")}${extra||""}</div></div>`:"";
   box.innerHTML=`<div class="stack hub">${hubHead("me","Me","Your progress, streak, account and settings in one place.")}
-  <div class="card mecard"><div class="me-top"><span class="me-av" aria-hidden="true">${c?escH(c.name.charAt(0).toUpperCase()):icon("me")}</span><div class="me-id"><b>${c?escH(c.name):"Guest"}</b><small>${c?`<span data-nomath>@${escH(c.username)}</span> · `:""}${sname}</small></div><button class="me-streak" data-go="corner">${flameHTML(st,1)}<b data-count="${st}">${st}</b><small>day streak</small></button></div>
+  <div class="card mecard"><div class="me-top"><span class="me-av" aria-hidden="true">${c?escH(c.name.charAt(0).toUpperCase()):icon("me")}</span><div class="me-id"><b>${c?escH(c.name):"Guest"}</b><small>${c?`<span data-nomath>@${escH(c.username)}</span> · `:""}${sname2}</small></div><button class="me-streak" data-go="corner">${flameHTML(st,1)}<b data-count="${st}">${st}</b><small>day streak</small></button></div>
   <div class="hstats four">${hstat("Questions answered",tot,"","","",0)}${hstat("Accuracy",acc,"%","","var(--good)",1)}${mins<60?hstat("Minutes studied",mins,"","focus","var(--warn)",2):hstat("Hours studied",Math.round(mins/60),"","focus","var(--warn)",2)}${hstat("Badges won",got,` of ${bl.length}`,"corner","var(--hl)",3)}</div></div>
   ${sec("My progress",pick(G.prog).concat(rest))}${sec("Wellbeing",pick(G.well))}
-  ${sec("Settings",pick(G.set),instTile()+`<button class="htile" data-go="${STREAM?"modes":"streams"}" style="--i:1"><span class="hti">${icon("modes")}</span><span class="htx"><b>Change stream or exam</b><small>${sname}</small></span><span class="hgo" aria-hidden="true">›</span></button><button class="htile" data-theme-toggle="1" style="--i:2"><span class="hti">${icon("hy")}</span><span class="htx"><b>Look and colours</b><small data-skinlbl="1">${SKINLABEL()}</small></span><span class="hgo" aria-hidden="true">›</span></button>`)}
+  ${sec("Settings",pick(G.set),instTile()+`${CLS==="9"?"":`<button class="htile" data-go="${STREAM&&CLS!=="10"?"modes":"streams"}" style="--i:1"><span class="hti">${icon("modes")}</span><span class="htx"><b>${CLS==="10"?"Change Hindi course":"Change stream or exam"}</b><small>${sname}</small></span><span class="hgo" aria-hidden="true">›</span></button>`}<button class="htile" data-theme-toggle="1" style="--i:2"><span class="hti">${icon("hy")}</span><span class="htx"><b>Look and colours</b><small data-skinlbl="1">${SKINLABEL()}</small></span><span class="hgo" aria-hidden="true">›</span></button>`)}
   ${sec("Help",pick(G.help))}</div>`}
 /* ---------- LOGO: an open book turned to pages Y and B (Yash & Bhavishya) ---------- */
 const LOGOMARK="<defs><linearGradient id=\"@@l\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#22E1FF\"/><stop offset=\"1\" stop-color=\"#5AA8FF\"/></linearGradient><linearGradient id=\"@@r\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#8F7CFF\"/><stop offset=\"1\" stop-color=\"#B06CFF\"/></linearGradient><linearGradient id=\"@@s\" x1=\"0\" y1=\"1\" x2=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"#22E1FF\"/><stop offset=\"1\" stop-color=\"#B06CFF\"/></linearGradient></defs><g transform=\"translate(0 2)\"><path d=\"M48 31 C38 25.5 24 24.5 10 27.5 V73 C24 70 38 71 48 76.5 Z\" fill=\"url(#@@l)\"/><path d=\"M52 31 C62 25.5 76 24.5 90 27.5 V73 C76 70 62 71 52 76.5 Z\" fill=\"url(#@@r)\"/><path d=\"M10 73 C24 70 38 71 48 76.5 V81 C38 75.5 24 74.5 10 77.5 Z\" fill=\"#1597B3\"/><path d=\"M90 73 C76 70 62 71 52 76.5 V81 C62 75.5 76 74.5 90 77.5 Z\" fill=\"#6C3FC9\"/><path d=\"M22.5 41 L29.5 51 L36.5 41 M29.5 51 V63.5\" fill=\"none\" stroke=\"#04060F\" stroke-width=\"5.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M65.5 39.5 V64.5 M65.5 39.5 H71.6 A6 6 0 0 1 71.6 51.5 H65.5 M65.5 51.5 H72.4 A6.5 6.5 0 0 1 72.4 64.5 H65.5\" fill=\"none\" stroke=\"#04060F\" stroke-width=\"5.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>";
 function logoSVG(p,size){return `<svg class="logo" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${LOGOMARK.split("@@").join(p)}</svg>`}
+/* ---------- LOGIN HELP: which accounts this browser has, and the right web address ---------- */
+const MAINHOST="class12-prep-hub.vercel.app";
+function acctWhereHTML(){let h="";try{const L=(window.BPHAuth&&BPHAuth.list)?BPHAuth.list():[];
+  h+=L.length?`<div class="acsaved"><p class="hint" style="margin:0 0 8px">Accounts saved in this browser. Tap yours to fill in the username:</p><div class="acchips">${L.map(a=>`<button type="button" class="pill" data-acctpick="${escH(a.username)}"><span data-nomath>${escH(a.username)}</span></button>`).join("")}</div></div>`
+    :`<p class="hint">No account is saved in this browser yet. An account only works in the browser, phone and web address where it was made. If you made it somewhere else, create one here, or move your progress with a backup code.</p>`;
+  const hn=location.hostname;if(/\.vercel\.app$/.test(hn)&&hn!==MAINHOST)h+=`<p class="hint warnnote">You are on a temporary Vercel address (<span data-nomath>${escH(hn)}</span>). Accounts made here don't appear on the main site. <a href="https://${MAINHOST}/">Open ${MAINHOST}</a></p>`;
+}catch(e){}return h}
+function acctPick(u){const f=document.querySelector('.sec.on form[data-acctform="login"]')||document.querySelector('form[data-acctform="login"]');if(!f)return;const a=f.querySelector("#alUser"),p=f.querySelector("#alPw");if(a)a.value=u;if(p)p.focus()}
+document.addEventListener("keyup",e=>{const t=e.target;if(!t||t.type!=="password"||!e.getModifierState)return;const f=t.closest("form"),n=f&&f.querySelector(".capsnote");if(n)n.hidden=!e.getModifierState("CapsLock")});
 /* ---------- INSTALL APP ---------- */
 Object.assign(ICONS,{install:"M12 3v11 M7.5 9.5L12 14l4.5-4.5 M5 17v2.5h14V17"});
 const INSTKEY="bph-install-later";var INSTHELP=false;
@@ -314,7 +346,7 @@ try{if(window.BPHInstall)BPHInstall.listen(()=>{instRefresh();if(BPHInstall.inst
 function navItem(id,label){const ds=NAVDESC[id]||"";return `<button class="nav" data-go="${id}" style="--c:${SUBJ[id]?C(id):"var(--hl)"}"${ds?` title="${ds}"`:""}>${SUBJ[id]&&SUBJ[id].units?subIcon(id):icon(id)}<span class="lbl"><span class="lt">${label}</span><small class="meta" data-meta="${id}" data-nomath>${ds}</small></span>${id==="mistakes"?`<span class="badge" data-badge="1"></span>`:""}</button>`}
 function SKINLABEL(){const r=document.documentElement,c=r.dataset.skin==="future"?"future":(r.dataset.theme||"auto");return "Style: "+{future:"Future ✦",light:"Classic light",dark:"Classic dark",auto:"Classic"}[c]+" · change"}
 function navHTML(){
-  let h=`<div class="brand"><span class="brandmark">${logoSVG("sb",42)}</span><span class="brandtx">Study Hub<small>Class 12 · All streams</small></span></div><button class="streamchip" data-go="${STREAM?"modes":"streams"}" title="Switch board / entrance exam, or change stream"><span>${STREAM&&STREAMS[STREAM.id]?STREAMS[STREAM.id].name+" · "+(STREAM.mode?{board:"Board",jee:"JEE",neet:"NEET",nda:"NDA",ca:"CA",cuet:"CUET",clat:"CLAT"}[STREAM.mode]:"choose"):"Choose your stream"}</span><b>Switch</b></button>${acctChip()}<button class="streakpill" data-go="corner"></button>`;
+  let h=`<div class="brand"><span class="brandmark">${logoSVG("sb",42)}</span><span class="brandtx">Study Hub<small>${!CLASS?"Classes 9–12":CLSNAME()+" · "+(CLS==="9"?"Fun mode":CLS==="10"?"Board 2027":"All streams")}</small></span></div><button class="streamchip" data-go="${!CLASS||CLS==="9"?"classes":CLS==="10"?"streams":STREAM?"modes":"streams"}" title="Switch class, stream or exam"><span>${!CLASS?"Choose your class":CLS==="9"?"Class 9 · Masti mode":CLS==="10"?"Class 10 · Board":STREAM&&STREAMS[STREAM.id]?CLSNAME()+" · "+STREAMS[STREAM.id].name+" · "+(STREAM.mode?{board:CLS==="11"?"School":"Board",jee:"JEE",neet:"NEET",nda:"NDA",ca:"CA",cuet:"CUET",clat:"CLAT"}[STREAM.mode]:"choose"):CLSNAME()+" · choose stream"}</span><b>Switch</b></button>${acctChip()}<button class="streakpill" data-go="corner"></button>`;
   NAV.forEach(([g,items,k])=>{if(!k){h+=`<div class="navgroup"><div class="gl">${g}</div>${items.map(([id,l])=>navItem(id,l)).join("")}</div>`;return}
     h+=`<div class="navgroup" data-sec="${k}"><div class="ghead"><button class="gl glink" data-go="${TABHUB(k)}">${tabIcon(k)}<span>${g}</span></button><button class="gtog" data-navtog="${k}" aria-expanded="false" aria-controls="ng-${k}" aria-label="Show all ${g} pages"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="ngi" id="ng-${k}">${items.map(([id,l])=>navItem(id,l)).join("")}</div></div>`});
   h+=`<button class="nav ftmini" data-go="focus" hidden></button><button class="nav ftmini exmini" data-go="exam" hidden></button><button class="nav ftmini mkmini" data-go="mock" hidden></button>`;
@@ -338,7 +370,7 @@ function go(id){if(typeof INITQ!=="undefined"&&INITQ&&INITQ.length&&!(INITBOOT&&
   try{const show=!["home","xhome","streams","gate","learn","practice","revise","me"].includes(id);document.querySelectorAll(".backbtn").forEach(b=>{b.hidden=!show})}catch(e){}
   document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===id));
   if(id==="learn") renderLearn(); if(id==="practice") renderPracticeHub(); if(id==="revise") renderRevise(); if(id==="me") renderMe();
-  if(id==="stats") renderStats(); if(id==="mistakes") renderMistakes(); if(id==="gate") renderGate(); if(id==="streams") streamHello(); if(id==="home") renderHome(); if(id==="account") renderAccount(); if(id==="due") renderDue(); if(id==="hy") renderHY(); if(id==="pract") renderPract(); if(id==="builder") renderBuilder(); if(id==="papers") renderPapers(); if(id==="formulas") renderFormulas(); if(id==="corner") renderCorner(); if(id==="planner") renderPlanner(); if(id==="streams") renderStreams(); if(id[0]==="x"&&id.length>2) renderX(id); if(id==="modes") renderModes(); if(id==="flash") renderFlash(); if(id==="saved") renderSaved(); if(id==="weak") renderWeak(); if(id==="weak"||id==="stats") renderInsights(id); if(id==="mistakes") renderInsights("rev"); if(id==="gk") renderGK(); if(id==="links") renderLinks(); if(id==="repq") renderRepq(); if(id==="fun") renderFun(); if(id==="relax") renderRelax(); if(id==="skills") renderSkills(); if(id==="myplan") renderMyPlan(); if(id==="report") renderReport(); if(id==="diagrams") renderDiagrams(); if(id==="mock") renderMock(); if(id==="notes") renderNotes(); if(id==="ncert") renderNcert(); if(id==="examinfo") renderExamInfo(); if(id==="about") renderAbout(); if(id==="pretest") renderPretest(); if(id==="chapter") renderChapter();
+  if(id==="stats") renderStats(); if(id==="mistakes") renderMistakes(); if(id==="gate") renderGate(); if(id==="streams") streamHello(); if(id==="home") renderHome(); if(id==="account") renderAccount(); if(id==="due") renderDue(); if(id==="hy") renderHY(); if(id==="pract") renderPract(); if(id==="builder") renderBuilder(); if(id==="papers") renderPapers(); if(id==="formulas") renderFormulas(); if(id==="corner") renderCorner(); if(id==="planner") renderPlanner(); if(id==="streams") renderStreams(); if(id==="classes") renderClasses(); if(id[0]==="x"&&id.length>2) renderX(id); if(id==="modes") renderModes(); if(id==="flash") renderFlash(); if(id==="saved") renderSaved(); if(id==="weak") renderWeak(); if(id==="weak"||id==="stats") renderInsights(id); if(id==="mistakes") renderInsights("rev"); if(id==="gk") renderGK(); if(id==="links") renderLinks(); if(id==="repq") renderRepq(); if(id==="fun") renderFun(); if(id==="jlab") renderJlab(); if(id==="level") renderLevel(); if(id==="relax") renderRelax(); if(id==="skills") renderSkills(); if(id==="myplan") renderMyPlan(); if(id==="report") renderReport(); if(id==="diagrams") renderDiagrams(); if(id==="mock") renderMock(); if(id==="notes") renderNotes(); if(id==="ncert") renderNcert(); if(id==="examinfo") renderExamInfo(); if(id==="about") renderAbout(); if(id==="pretest") renderPretest(); if(id==="chapter") renderChapter();
   if((id==="home"||id==="xhome")&&window.__WELCOME){const w=window.__WELCOME;window.__WELCOME=null;try{sessionStorage.removeItem("bph_welcome")}catch(e){}setTimeout(()=>{try{showWelcome(w)}catch(e){}},400)}
   if(NAVREADY)try{updateNavMeta()}catch(e){}
   try{secMark(id)}catch(e){}try{countUp(document.getElementById(id))}catch(e){}
@@ -355,7 +387,7 @@ function daysTo(s){if(!dates[s])return null;const t=new Date();t.setHours(0,0,0,
 function pills(id,key){const list=(key==="fs"&&MODE!=="board")?modeSubjects():KEYS;if(key==="fs"&&!list.includes(cur.fs))cur.fs=list[0];document.getElementById(id).innerHTML=list.map(s=>`<button class="pill ${cur[key]===s?"on":""}" style="--c:${C(s)}" data-pill="${key}" data-s="${s}">${SUBJ[s].name}</button>`).join("")}
 
 /* ---------- DASHBOARD ---------- */
-function renderHome(){{const hl=document.getElementById("helloLine");if(hl)hl.innerHTML=helloHTML();}try{renderInstall()}catch(e){}
+function renderHome(){{const hl=document.getElementById("helloLine");if(hl)hl.innerHTML=helloHTML();}try{renderMasti()}catch(e){}try{renderFound()}catch(e){}{const eb=document.getElementById("heroEb");if(eb)eb.textContent="CBSE "+CLSNAME()+" · "+{"9":"Masti mode","10":"Board 2027 · Phase 1 from 16 Feb","11":"School exams","12":"Boards 2027"}[CLS];}try{renderInstall()}catch(e){}
   const up=KEYS.filter(s=>daysTo(s)!==null&&daysTo(s)>=0).sort((a,b)=>daysTo(a)-daysTo(b));
   const n=up.length?daysTo(up[0]):null;
   {const hn=document.getElementById("heroN");hn.textContent=n===null?"—":n;if(n!==null){hn.dataset.count=n;countUp(hn.parentNode)}}document.getElementById("heroN").hidden=n===null;
@@ -375,9 +407,9 @@ function pageInfo(id){const sec=document.getElementById(id);if(!sec)return;const
   b.setAttribute("aria-expanded",String(open));b.textContent=open?"Hide page info":"ⓘ About this page"}
 function renderExamInfo(){const box=document.getElementById("examinfo");if(!box)return;let h;
   if(MODE==="board"){
-    h=`<div class="stack"><div class="pagehead"><div class="eyebrow">Exam info</div><h1>CBSE Class 12 board exams</h1><p>Your exam dates, marks and paper pattern in one place. Take the dates from the official CBSE date sheet on cbse.gov.in.</p></div>
+    h=`<div class="stack"><div class="pagehead"><div class="eyebrow">Exam info</div><h1>CBSE ${CLSNAME()} ${CLS==="10"||CLS==="12"?"board exams":"exams"}</h1><p>Your exam dates, marks and paper pattern in one place. ${CLS==="9"||CLS==="11"?"Class "+CLS+" exams are held by your school, so add the dates your school gives you.":"Take the dates from the official CBSE date sheet on cbse.gov.in."}</p></div>
     <div class="card"><h2>Your exam dates</h2><p class="note">The countdown on Home uses these dates.</p><div class="eidates">${KEYS.map(s=>{const d=daysTo(s);return `<label class="eid" style="--c:${C(s)}" for="date-${s}"><span class="en">${SUBJ[s].name}</span><span class="ed">${d===null?"Date not set":d>=0?d+" days left":"Paper done"}</span><input type="date" id="date-${s}" data-date="${s}" value="${escH(dates[s]||"")}"></label>`}).join("")}</div></div>
-    <div class="card"><h2>Marks and paper pattern</h2><div class="eipat">${KEYS.map(s=>{const bm=BOARD_META[s],pb=P_BOARD[s];return `<div class="eip" style="--c:${C(s)}"><b>${SUBJ[s].name}</b><span>${SUBJ[s].total||""}${bm?` · theory paper ${bm[0]} marks, ${fmtMin(bm[1])}`:""}</span>${pb?`<small>Sections (questions × marks): ${pb.map((x,i)=>`${x[0]||String.fromCharCode(65+i)} ${x[3]}×${x[4]}`).join(" · ")}</small>`:""}</div>`}).join("")}</div><p class="note" style="margin-bottom:0">Same sections and marks as the CBSE sample papers. Every test here shows its pattern before you start.</p></div>
+    <div class="card"><h2>Marks and paper pattern</h2><div class="eipat">${KEYS.map(s=>{const bm=BOARD_META[s],pb=P_BOARD[s];return `<div class="eip" style="--c:${C(s)}"><b>${SUBJ[s].name}</b><span>${SUBJ[s].total||""}${bm?` · theory paper ${bm[0]} marks, ${fmtMin(bm[1])}`:""}</span>${pb?`<small>Sections (questions × marks): ${pb.map((x,i)=>`${x[0]||String.fromCharCode(65+i)} ${x[3]}×${x[4]}`).join(" · ")}</small>`:""}</div>`}).join("")}</div><p class="note" style="margin-bottom:0">${CLS==="12"?"Same sections and marks as the CBSE sample papers.":"Practice papers follow the CBSE pattern for "+CLSNAME()+" as closely as the question bank allows."} Every test here shows its pattern before you start.</p></div>
     <div class="card"><h2>More help</h2><div class="row"><button class="btn ghost small" data-go="tips">Exam-day tips</button><button class="btn ghost small" data-go="pract">Practicals &amp; projects</button><button class="btn ghost small" data-go="links">Board official links</button></div></div></div>`;
   } else {const ex=CUREX(),E=EXAMS[ex];
     h=`<div class="stack">${xhead("examinfo",`${E.name}: exam info`,`${E.full}. Conducted by ${E.by}. Official site: <a href="${E.site}" target="_blank" rel="noopener">${E.site.replace(/https:\/\/(www\.)?/,"")}</a> — always check the latest notice there.`)}
@@ -390,12 +422,12 @@ function renderExamInfo(){const box=document.getElementById("examinfo");if(!box)
   box.innerHTML=h}
 function renderAbout(){const box=document.getElementById("about");if(!box)return;
   const groups=NAV.filter(([g])=>g!=="Account"&&g!=="Start here").map(([g,items])=>[g,items.filter(([id])=>id!=="about")]);
-  box.innerHTML=`<div class="stack"><div class="pagehead"><div class="eyebrow">Help</div><h1>About this app</h1><p>Class 12 Study Hub keeps your Class 12 board and entrance-exam preparation in one place: notes, practice, tests, revision and progress.</p></div>
+  box.innerHTML=`<div class="stack"><div class="pagehead"><div class="eyebrow">Help</div><h1>About this app</h1><p>Class 9–12 Study Hub keeps school, board and entrance-exam preparation for Classes 9, 10, 11 and 12 in one place: notes, practice, tests, revision and progress. You are in <b>${CLSNAME()}</b>.</p></div>
   <div class="card"><h2>Use it every day in 3 steps</h2><ol class="steps"><li><b>Open Home.</b> See the days left and a short list for today.</li><li><b>Finish the Today list.</b> Revise what is due, study one chapter, practise questions.</li><li><b>Take a timed test every week.</b> Wrong answers go to your Revision list and come back on a schedule in Due today.</li></ol></div>
   <div class="card"><h2>Where to find things</h2><p class="note">The app has 5 sections: <b>Home</b>, <b>Learn</b>, <b>Practice</b>, <b>Revise</b> and <b>Me</b>. On a phone they are the buttons at the bottom of the screen; on a computer they are on the left. Tap <b>All</b> at the top of a phone screen to see every page.</p>${groups.map(([g,items])=>`<h3 class="ab-g">${g}</h3><div class="ab-list">${items.map(([id,l])=>`<button class="ab-i" data-go="${id}">${icon(id)}<span><b>${l}</b><small>${NAVDESC[id]||(SUBJ[id]?"Chapters, notes and tests":"")}</small></span></button>`).join("")}</div>`).join("")}</div>
   <div class="card"><h2>Your data</h2><ul><li>Your progress is saved in this browser on this device. Nothing is uploaded.</li><li>With an account, each person on a shared device keeps separate progress. <button class="linkbtn" data-go="account">My account</button></li><li>To move progress to another phone or laptop, use the backup code in <button class="linkbtn" data-go="stats">My stats</button>.</li><li>Page descriptions show the first time you open a page. After that, tap <b>ⓘ About this page</b> to see them again.</li>${/^https?:$/.test(location.protocol)?`<li>Read the full <a href="privacy.html">privacy policy</a>.</li>`:""}</ul></div>
-  <div class="card ab-made"><div class="ab-logo">${logoSVG("ab",72)}</div><div><h2>Who made this</h2><p>Class 12 Study Hub was made by <b>Yash</b> and <b>Bhavishya</b>. The <b>Y</b> and <b>B</b> on the open book in the logo stand for their names.</p></div></div>
-  <div class="card"><h2>Change stream or exam</h2><div class="row"><button class="btn ghost small" data-go="streams">Change stream</button><button class="btn ghost small" data-go="modes">Board or entrance exam</button></div></div></div>`}
+  <div class="card ab-made"><div class="ab-logo">${logoSVG("ab",72)}</div><div><h2>Who made this</h2><p>Class 9–12 Study Hub was made by <b>Yash</b> and <b>Bhavishya</b>. The <b>Y</b> and <b>B</b> on the open book in the logo stand for their names.</p></div></div>
+  <div class="card"><h2>Change class, stream or exam</h2><div class="row"><button class="btn ghost small" data-go="classes">Change class</button>${CLS==="9"?"":`<button class="btn ghost small" data-go="streams">${CLS==="10"?"Hindi course":"Change stream"}</button>`}${CLS==="9"||CLS==="10"?"":`<button class="btn ghost small" data-go="modes">Board or entrance exam</button>`}</div></div></div>`}
 function preTest(o){PRE=o;go("pretest")}
 function preExam(P,spec,from){preTest({title:P.title,c:C(P.s),mins:P.mins,marks:P.total,
   rows:P.sections.map(x=>[`Section ${x.name}: ${x.desc}`,x.items.length,`${x.items.length} × ${x.each} = ${x.items.length*x.each}`]),
@@ -461,40 +493,55 @@ function chRep(s,g){return ((window.REPQ||{})[s]||[]).filter(r=>r[0]===g).sort((
 function chAvail(s,g,bc){const c=chNC(s,g),it=c&&s!=="mus"?ncItems(c):{ex:[],iq:[]},F=FORMULAS[s]&&FORMULAS[s][g],nb=bc?bc[g]||0:0;
   return [["topics","Topics",chTopics(s,g).length],["notes","Notes",0],["ncert","NCERT",it.ex.length+it.iq.length],["pyq","PYQ",chRep(s,g).length+chPyq(s,g).length+(bc===undefined?chBoardQ(s,g).length:0)],F&&F[1].length?["formulas","Formulas",F[1].length]:["facts","Key facts",chFacts(s,g).length],["practice","Practice",nb]]}
 function chBoardQ(s,g,bank){return (bank||chBank(s,g)).filter(x=>x.t==="sa"||x.t==="la"||x.t==="case").slice(0,8)}
-function topicDetail(s,g,t,c,F,bank){const kw=chWords(t);if(!kw.length)return `<p class="note">Read the chapter notes for this topic.</p>`;
+var QTP={};function qTopic(s,g,x){if(x.tp!=null)return x.tp;const k=x.id;if(k in QTP)return QTP[k];const tl=chTopics(s,g);let best=-1,bs=0;const hay=(x.q+" "+(x.sol||"")).toLowerCase();
+  tl.forEach((t,i)=>{const kw=chWords(t);if(!kw.length)return;const sc=kw.filter(w=>hay.includes(w)).length;if(sc>=(kw.length>2?2:1)&&sc>bs){bs=sc;best=i}});return QTP[k]=best}
+function topicBank(s,g,bank,i){return bank.filter(x=>qTopic(s,g,x)===i)}
+function topicDetail(s,g,t,c,F,bank,ti){const kw=chWords(t);const tq=ti!=null?topicBank(s,g,bank,ti).length:0;
+  if(!kw.length)return tq?`<p class="note" style="margin:6px 0">${tq} practice question${tq>1?"s":""} on this topic. <button class="linkbtn" data-chtp="${ti}">Practise this topic</button></p>`:`<p class="note">Read the chapter notes for this topic.</p>`;
   const need=kw.length>2?2:1,pts=[];
   if(c&&c.e&&c.e.notes)parseNotes(c.e.notes,NCST.book).forEach(x=>x.pts.forEach(pt=>{const hay=(x.h+" "+pt).toLowerCase(),sc=kw.filter(w=>hay.includes(w)).length;if(sc>=need)pts.push([sc,pt])}));
   pts.sort((a,b)=>b[0]-a[0]);
   const fr=(F||[]).filter(r=>{const hay=(r[0]+" "+r[1]).toLowerCase();return kw.filter(w=>hay.includes(w)).length>=need});
-  const nq=bank.filter(x=>{const hay=(x.q+" "+(x.sol||"")).toLowerCase();return kw.filter(w=>hay.includes(w)).length>=need}).length;
+  const nq=ti!=null?tq:bank.filter(x=>{const hay=(x.q+" "+(x.sol||"")).toLowerCase();return kw.filter(w=>hay.includes(w)).length>=need}).length;
   let h="";
   if(pts.length)h+=`<div class="ih">Key points</div><ul>${pts.slice(0,6).map(x=>`<li>${x[1]}</li>`).join("")}</ul>`;
   if(fr.length)h+=`<div class="ih">${FORMULAS[s]&&FORMULAS[s][g]?"Formulas":"Key facts"}</div>${fr.slice(0,4).map(r=>`<div class="frow"><div class="flab">${r[0]}</div><div class="fval">${r[1]}</div></div>`).join("")}`;
-  if(nq)h+=`<p class="note" style="margin:8px 0 0">${nq} practice question${nq>1?"s":""} on this topic. <button class="linkbtn" data-chtab="practice">Practise</button></p>`;
+  if(nq)h+=`<p class="note" style="margin:8px 0 0">${nq} practice question${nq>1?"s":""} on this topic. <button class="linkbtn" ${ti!=null?`data-chtp="${ti}"`:`data-chtab="practice"`}>Practise this topic</button></p>`;
   return h||`<p class="note" style="margin:6px 0">This topic is covered in the chapter notes. <button class="linkbtn" data-chtab="notes">Read the notes</button></p>`}
+function realPyq(s){return CLS==="12"&&!/11$/.test(s)&&!(window.XSUB&&XSUB[s]&&XSUB[s].cls)}
+function fun9(s,g){const X=window.XSUB&&XSUB[s];return X&&X.fun&&X.fun[g]||null}
 function chTab(tab,o){const {s,g,name,tl,c,it,nc,rep,pq,F,bank,bq,facts}=o;const FX=F.length?F:facts;
   const none=(msg,btns)=>`<div class="empty">${msg}${btns?`<div class="row" style="justify-content:center;margin-top:10px">${btns}</div>`:""}</div>`;
   if(tab==="topics"&&!tl.length)return none("This chapter has no separate topic list. Read it as one piece in the notes.",`<button class="btn small" data-chtab="notes">Read the notes</button>`);
   if(tab==="notes"&&!(c&&c.e&&c.e.notes))return none("No notes for this chapter yet.",`<button class="btn small" data-chtab="practice">Practise instead</button>`);
   if(tab==="ncert"&&!nc.length)return none(s==="mus"?"NCERT has no Class 12 textbook for Hindustani Music, so there are no NCERT questions here.":"This chapter has no NCERT exercise questions in the current book.",`<button class="btn small" data-chtab="notes">Read the notes</button><button class="btn ghost small" data-chtab="pyq">Board questions</button>`);
   if(tab==="pyq"&&!(rep.length+pq.length+bq.length))return none("No board questions for this chapter yet. Practise from the notes and key facts.",`<button class="btn small" data-chtab="${F.length?"formulas":"facts"}">${F.length?"Formulas":"Key facts"}</button>`);
+  if(tab==="story"){const F9=fun9(s,g);if(!F9)return none("No story for this chapter yet.",`<button class="btn small" data-chtab="notes">Read the notes</button>`);try{xpOnce("story|"+s+"|"+g,15)}catch(e){}
+    return `<div class="card story9" style="--c:${C(s)}"><div class="st-h"><span aria-hidden="true">🎬</span> Story time</div><div class="st-body">${F9.story}</div></div>
+    ${F9.facts&&F9.facts.length?`<div class="card fact9"><h2><span aria-hidden="true">🤯</span> Did you know?</h2><ul>${F9.facts.map(f=>`<li>${f}</li>`).join("")}</ul></div>`:""}
+    ${F9.trick?`<div class="card trick9"><h2><span aria-hidden="true">🧠</span> Yaad rakhne ki trick</h2><p>${F9.trick}</p></div>`:""}
+    ${F9.joke?`<div class="card joke9"><h2><span aria-hidden="true">😂</span> Hasi break</h2><p>${F9.joke}</p></div>`:""}
+    <div class="row"><button class="btn small" data-chtab="practice">Take the chapter quiz</button><button class="btn ghost small" data-battle="${s}|${g}">⚔️ Quiz battle on this chapter</button></div>`}
   if(tab==="facts"){return facts.length?`<div class="card"><h2>Key facts: ${name}</h2><p class="note">The terms, definitions, dates and figures to remember, taken from the chapter notes.</p>${facts.map(r=>`<div class="frow"><div class="flab">${r[0]}</div><div class="fval">${r[1]}</div></div>`).join("")}<div class="row" style="margin-top:10px"><button class="btn ghost small" data-chtab="notes">Full notes</button></div></div>`:none("No key facts for this chapter yet.",`<button class="btn small" data-chtab="notes">Read the notes</button>`)}
   if(tab==="practice"&&!bank.length)return none("No practice questions for this chapter yet.",`<button class="btn small" data-chtab="pyq">Board questions</button><button class="btn ghost small" data-go="builder">Build a test with other chapters</button>`);
   if(tab==="topics"){const dn=tl.filter((_,i)=>topicD[`${s}|${g}|${i}`]).length;
-    return `<div class="card"><h2>Topics <small class="note">${dn} of ${tl.length} done</small></h2><p class="note">Tick a topic when you can explain it without looking. Open <b>Details</b> to see its key points and formulas.</p><div class="bar" style="margin-bottom:6px"><i style="width:${tl.length?Math.round(dn*100/tl.length):0}%"></i></div>${tl.map((t,i)=>{const k=`${s}|${g}|${i}`;return `<div class="topic"><label class="iq ${topicD[k]?"done":""}" for="chtp-${i}"><input type="checkbox" id="chtp-${i}" data-tk="${k}" ${topicD[k]?"checked":""}><span>${t}</span></label><details class="tdet"><summary>Details</summary>${topicDetail(s,g,t,c,F,bank)}</details></div>`}).join("")}</div>`}
+    return `<div class="card"><h2>Topics <small class="note">${dn} of ${tl.length} done</small></h2><p class="note">Tick a topic when you can explain it without looking. Open <b>Details</b> to see its key points and formulas.</p><div class="bar" style="margin-bottom:6px"><i style="width:${tl.length?Math.round(dn*100/tl.length):0}%"></i></div>${tl.map((t,i)=>{const k=`${s}|${g}|${i}`;return `<div class="topic"><label class="iq ${topicD[k]?"done":""}" for="chtp-${i}"><input type="checkbox" id="chtp-${i}" data-tk="${k}" ${topicD[k]?"checked":""}><span>${t}</span></label><details class="tdet"><summary>Details</summary>${topicDetail(s,g,t,c,F,bank,i)}</details></div>`}).join("")}</div>`}
   if(tab==="notes"){if(!c)return `<div class="empty">No notes for this chapter yet.</div>`;const secs=parseNotes(c.e.notes,NCST.book);
     return `<div class="card">${bookToggle("data-nbook")}${bookNote()}</div><article class="ncard" id="cn-${c.key}" style="--c:${C(s)}"><header><h2>${name}: short notes</h2></header><div class="ncols">${secs.map(x=>`<section class="nsec ${x.old?"isold":""}"><h3>${x.h}${x.old?` <span class="tag oldtag">Old book</span>`:""}</h3><ul>${x.pts.map(p=>`<li>${p}</li>`).join("")}</ul></section>`).join("")}</div><div class="row" style="margin-top:10px"><button class="btn ghost small" data-mm="1" aria-expanded="false">Mind map</button></div><div class="mmwrap"></div>${hingHTML(c)}</article>`}
   if(tab==="ncert"){const dn=nc.filter(x=>ncDone[x.k]).length;
-    return `<div class="card"><div class="row" style="justify-content:space-between"><b>${dn} of ${nc.length} understood</b><span class="note" style="margin:0">${it.ex.length?`${it.ex.length} textbook exercise questions`:""}${it.ex.length&&it.iq.length?" + ":""}${it.iq.length?`${it.iq.length} important NCERT questions`:""}</span></div><div class="bar" style="margin-top:8px"><i style="width:${nc.length?Math.round(dn*100/nc.length):0}%"></i></div></div>
-    <div class="card nclist">${it.ex.length?`<div class="ih">Textbook exercises (${it.ex.length})</div>${it.ex.map((x,n)=>ncQ(x,n+1)).join("")}`:""}${it.iq.length?`<div class="ih">${it.ex.length?"More important questions":"Important NCERT questions"} (${it.iq.length})</div>${it.iq.map((x,n)=>ncQ(x,n+1)).join("")}`:""}</div>`}
-  if(tab==="pyq"){return `<div class="card"><p class="note" style="margin:0">Board questions on this chapter that CBSE asks again and again, with answer points. For full year-wise papers, open your <button class="linkbtn" data-go="pyq">paper library</button>.</p></div><div class="qlist">
+    return `<div class="card"><div class="row" style="justify-content:space-between"><b>${dn} of ${nc.length} understood</b><span class="note" style="margin:0">${it.ex.length?`${it.ex.length} ${CLS==="9"?"important questions":"textbook exercise questions"}`:""}${it.ex.length&&it.iq.length?" + ":""}${it.iq.length?`${it.iq.length} ${CLS==="9"?"more practice questions":"important NCERT questions"}`:""}</span></div><div class="bar" style="margin-top:8px"><i style="width:${nc.length?Math.round(dn*100/nc.length):0}%"></i></div></div>
+    <div class="card nclist">${it.ex.length?`<div class="ih">${ncExName()} (${it.ex.length})</div>${it.ex.map((x,n)=>ncQ(x,n+1)).join("")}`:""}${it.iq.length?`<div class="ih">${it.ex.length?"More important questions":"Important NCERT questions"} (${it.iq.length})</div>${it.iq.map((x,n)=>ncQ(x,n+1)).join("")}`:""}</div>`}
+  if(tab==="pyq"){return `<div class="card"><p class="note" style="margin:0">${realPyq(s)?`Board questions on this chapter that CBSE asks again and again, with answer points. For full year-wise papers, open your <button class="linkbtn" data-go="pyq">paper library</button>.`:`Exam-style questions on this chapter with answer points. They follow the CBSE pattern for ${CLSNAME()}; they are practice questions, not past papers.`}</p></div><div class="qlist">
     ${rep.map(r=>`<div class="q repq"><div class="qhead"><span class="tag reptag ${r[3]===2?"hot":""}">${r[3]===2?"Asked very often":"Asked often"}</span></div><div class="qt">${r[1]}</div><details class="ansd"><summary>Show answer points</summary><div class="ans">${r[2]}</div></details></div>`).join("")}
     ${pq.map(q=>`<div class="q"><div class="qhead"><span class="tag m">${q[0]} mark${q[0]>1?"s":""}</span><span class="tag">Board pattern</span></div><div class="qt">${q[2]}</div><details class="ansd"><summary>Show model answer</summary><div class="ans">${q[3]}</div></details></div>`).join("")}
     ${bq.length?`<div class="ih" style="margin-top:6px">More board-pattern questions</div>${bq.map(x=>`<div class="q"><div class="qhead"><span class="tag m">${TYPE_L[x.t]}</span>${x.m?`<span class="tag">${x.m} marks</span>`:""}</div><div class="qt">${x.q}</div><details class="ansd"><summary>Show solution</summary><div class="ans">${x.sol}</div></details></div>`).join("")}`:""}</div>`}
   if(tab==="formulas"){return `<div class="card"><h2>Formulas: ${name}</h2><p class="note">Tap <b>Example</b> to see a worked example.</p>${formulaRows(s,g)}<div class="row" style="margin-top:10px"><button class="btn ghost small" data-fsgo="${s}|${g}">Open in formula sheets</button></div></div>`}
   if(tab==="practice"){const lim=15*((CHS.more||0)+1),mc=bank.filter(x=>x.t==="mcq"||x.t==="ar").length,wr=bank.length-mc;
-    return `<div class="card"><h2>Chapter test</h2><p class="note">A timed test on this chapter only. You will see the pattern before it starts.</p><div class="row">${mc>=10?`<button class="btn small" data-chtest="mcq">10 MCQs · 10 min</button>`:""}${mc>=8&&wr>=5?`<button class="btn small" data-chtest="mixed">25-mark test · 45 min</button>`:""}${mc<10&&!(mc>=8&&wr>=5)?`<span class="note" style="margin:0">Not enough questions for a test on this chapter alone. <button class="linkbtn" data-go="builder">Build a test with more chapters</button></span>`:""}</div></div>
-    <div class="card"><h2>Practice questions <small class="note">${bank.length}</small></h2><div class="qlist">${bank.slice(0,lim).map(x=>qCard(x,"bank")).join("")}</div>${bank.length>lim?`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost" data-chmore="1">Show 15 more (${bank.length-lim} left)</button></div>`:""}</div>`}
+    const tcount=tl.map((_,i)=>topicBank(s,g,bank,i).length),tsel=CHS.tp!=null&&tcount[CHS.tp]?CHS.tp:null,list=tsel==null?bank:topicBank(s,g,bank,tsel);
+    const tchips=tcount.some(n=>n)?`<div class="tpchips" role="group" aria-label="Practise by topic"><button class="tpc ${tsel==null?"on":""}" data-chtp="-1" aria-pressed="${tsel==null}">All topics <b>${bank.length}</b></button>${tl.map((t,i)=>tcount[i]?`<button class="tpc ${tsel===i?"on":""}" data-chtp="${i}" aria-pressed="${tsel===i}">${t} <b>${tcount[i]}</b></button>`:"").join("")}</div>`:"";
+    return `<div class="card lvcc" style="--c:${C(s)}"><h2>Level practice</h2><p class="note">10 Easy, Medium or Hard questions on ${tsel==null?"this chapter":`“${tl[tsel]}”`}: MCQs, fill in the blanks, one-word, numerical, short and long answers. Every wrong answer adds one more question.</p><div class="lvbtns">${[1,2,3].map(Lv=>lvBtn(s,g,tsel,Lv,"lvstart")).join("")}</div></div>
+    <div class="card"><h2>Chapter test</h2><p class="note">A timed test on this chapter only. You will see the pattern before it starts.</p><div class="row">${mc>=5?`<button class="btn small" data-chtest="mcq" data-chn="${Math.min(10,mc)}">${Math.min(10,mc)} MCQs · 10 min</button>`:""}${mc>=8&&wr>=5?`<button class="btn small" data-chtest="mixed">25-mark test · 45 min</button>`:""}${mc<5&&!(mc>=8&&wr>=5)?`<span class="note" style="margin:0">Not enough questions for a test on this chapter alone. <button class="linkbtn" data-go="builder">Build a test with more chapters</button></span>`:""}</div></div>
+    <div class="card"><h2>Practice questions <small class="note">${tsel==null?bank.length:`${list.length} on “${tl[tsel]}”`}</small></h2>${tchips}<div class="qlist">${list.slice(0,lim).map(x=>qCard(x,"bank")).join("")}</div>${list.length>lim?`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost" data-chmore="1">Show 15 more (${list.length-lim} left)</button></div>`:""}</div>`}
   /* overview */
   const tdn=tl.filter((_,i)=>topicD[`${s}|${g}|${i}`]).length,ndn=nc.filter(x=>ncDone[x.k]).length;
   const glance=[[tl.length?`${tdn} of ${tl.length}`:"","Topics done","topics"],[nc.length?`${ndn} of ${nc.length}`:"","NCERT understood","ncert"],[rep.length+pq.length+bq.length||"","Board questions","pyq"],F.length?[F.length,"Formulas","formulas"]:[facts.length||"","Key facts","facts"],[bank.length||"","Practice questions","practice"]].filter(x=>x[0]!=="");
@@ -505,14 +552,16 @@ function chTab(tab,o){const {s,g,name,tl,c,it,nc,rep,pq,F,bank,bq,facts}=o;const
   ${rep.length?`<div class="card"><div class="today-h"><h2>Most asked in boards</h2><button class="linkbtn" data-chtab="pyq">All board questions</button></div>${rep.slice(0,3).map(r=>`<div class="ovq"><div class="qt">${r[1]}</div><details class="ansd"><summary>Answer points</summary><div class="ans">${r[2]}</div></details></div>`).join("")}</div>`:""}
   ${!F.length&&facts.length?`<div class="card"><div class="today-h"><h2>Key facts</h2><button class="linkbtn" data-chtab="facts">All key facts</button></div>${facts.slice(0,4).map(r=>`<div class="frow"><div class="flab">${r[0]}</div><div class="fval">${r[1]}</div></div>`).join("")}</div>`:""}
   ${F.length?`<div class="card"><div class="today-h"><h2>Key formulas</h2><button class="linkbtn" data-chtab="formulas">All formulas</button></div>${F.slice(0,4).map(r=>`<div class="frow"><div class="flab">${r[0]}</div><div class="fval">${r[1]}</div></div>`).join("")}</div>`:""}
-  ${bank.length?`<div class="card"><h2>Practise this chapter</h2><div class="row"><button class="btn small" data-chtab="practice">Practice questions (${bank.length})</button>${bank.filter(x=>x.t==="mcq"||x.t==="ar").length>=10?`<button class="btn ghost small" data-chtest="mcq">Quick test: 10 MCQs</button>`:""}</div></div>`:""}`}
+  ${s==="acc11"&&(g===2||g===3)?`<div class="card jlpromo"><div><h2>Try it hands-on: Journal Entry Lab</h2><p class="note" style="margin:0">Run a small shop for three months and pass 24 real entries. Your ledger and trial balance update as you go.</p></div><button class="btn small" data-go="jlab">Open the lab</button></div>`:""}
+  ${bank.length?`<div class="card"><h2>Practise this chapter</h2><div class="row"><button class="btn small" data-chtab="practice">Practice questions (${bank.length})</button>${(n=>n>=5?`<button class="btn ghost small" data-chtest="mcq" data-chn="${Math.min(10,n)}">Quick test: ${Math.min(10,n)} MCQs</button>`:"")(bank.filter(x=>x.t==="mcq"||x.t==="ar").length)}</div></div>`:""}`}
 function renderChapter(keep){const box=document.getElementById("chapter");if(!box)return;const s=CHS.s,g=+CHS.g;
   if(!s||!SUBJ[s]||!CHAP[s]||!(g>=0&&g<CHAP[s].length)){const k=KEYS[0];box.innerHTML=`<div class="stack"><div class="empty">Choose a chapter from a subject page. <button class="linkbtn" data-go="${k}">Open ${SUBJ[k].name}</button></div></div>`;return}
   try{store.set("bph_lastch",{s,g,t:CHS.tab||"overview"})}catch(e){}
   const S=SUBJ[s],name=CHAP[s][g],u=chUnit(s,g),tl=chTopics(s,g),tdn=tl.filter((_,i)=>topicD[`${s}|${g}|${i}`]).length,nch=CHAP[s].length;
   const bank=chBank(s,g),c=chNC(s,g),it=c&&s!=="mus"?ncItems(c):{ex:[],iq:[]},nc=it.ex.concat(it.iq),rep=chRep(s,g),pq=chPyq(s,g),F=FORMULAS[s]&&FORMULAS[s][g]?FORMULAS[s][g][1]:[];
   const bq=chBoardQ(s,g,bank),facts=F.length?[]:chFacts(s,g);
-  const tabs=[["overview","Overview",0],["topics","Topics",tl.length],["notes","Notes",0],["ncert","NCERT",nc.length],["pyq","PYQ",rep.length+pq.length+bq.length],F.length?["formulas","Formulas",F.length]:["facts","Key facts",facts.length],["practice","Practice",bank.length]];
+  const tabs=[["overview","Overview",0],...(CLS==="9"&&fun9(s,g)?[["story","Story 🎬",0]]:[]),["topics","Topics",tl.length],["notes","Notes",0],["ncert","NCERT",nc.length],["pyq",realPyq(s)?"PYQ":"Exam Qs",rep.length+pq.length+bq.length],F.length?["formulas","Formulas",F.length]:["facts","Key facts",facts.length],["practice","Practice",bank.length]];
+  if(!realPyq(s)&&!nc.length){const ni=tabs.findIndex(t=>t[0]==="ncert");if(ni>=0)tabs.splice(ni,1)}
   let tab=CHS.tab;if(tab==="facts"&&F.length)tab="formulas";if(tab==="formulas"&&!F.length)tab="facts";if(!tabs.some(t=>t[0]===tab))tab="overview";
   const h=`<div class="stack" style="--c:${C(s)}"><div class="band chband"><div><div class="eyebrow" style="color:inherit;opacity:.85">${S.name}${u?` · ${u.u[0]}${u.u[1]?` · ${u.u[1]} marks`:""}`:""}</div><h1>${name}</h1><div class="tagline">Chapter ${g+1} of ${nch}${tl.length?` · ${tdn} of ${tl.length} topics done`:""}</div></div>
   ${u?`<div class="chticks"><span>Done:</span>${S.cols.map((cl,k)=>{const id=ck(s,u.ui,u.ci,k);return `<label class="tickc ${done[id]?"on":""}" for="chcb-${k}"><input type="checkbox" id="chcb-${k}" data-k="${id}" ${done[id]?"checked":""}>${cl}</label>`}).join("")}</div>`:""}</div>
@@ -522,14 +571,15 @@ function renderChapter(keep){const box=document.getElementById("chapter");if(!bo
   const y=scrollY;box.innerHTML=h;if(keep)scrollTo(0,y)}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.chgo){const [s,g,t]=d.chgo.split("|");CHS={s,g:+g,tab:t||"overview",more:0};saveCHS();if(document.getElementById("chapter").classList.contains("on")){renderChapter();try{scrollTo(0,0)}catch(_){}}else go("chapter")}
-  if(d.chtab){CHS.tab=d.chtab;CHS.more=0;saveCHS();renderChapter();try{scrollTo(0,0)}catch(_){}}
+  if(d.chtab){CHS.tab=d.chtab;CHS.more=0;CHS.tp=null;saveCHS();renderChapter();try{scrollTo(0,0)}catch(_){}}
+  if(d.chtp!=null&&CHS.s){const v=+d.chtp,was=CHS.tab;CHS.tab="practice";CHS.tp=v>=0?v:null;CHS.more=0;saveCHS();renderChapter(was==="practice");if(was!=="practice")try{scrollTo(0,0)}catch(_){}}
   if(d.chmore){CHS.more=(CHS.more||0)+1;saveCHS();renderChapter(true)}
-  if(d.chtest&&CHS.s){const s=CHS.s,g=+CHS.g,fmt=d.chtest;startExam(Object.assign(customSpec(s,[g],"mixed",fmt,fmt==="mcq"?"10":"25"),{title:`${SUBJ[s].name}: ${CHAP[s][g]} test`,key:`chap:${s}:${g}:${fmt}`}),"chapter")}
+  if(d.chtest&&CHS.s){const s=CHS.s,g=+CHS.g,fmt=d.chtest;startExam(Object.assign(customSpec(s,[g],"mixed",fmt,fmt==="mcq"?String(Math.min(10,+d.chn||10)):"25"),{title:`${SUBJ[s].name}: ${CHAP[s][g]} test`,key:`chap:${s}:${g}:${fmt}`}),"chapter")}
 });
 /* after any other handler has updated its data, draw the chapter page again */
 ["click","change"].forEach(t=>document.addEventListener(t,e=>{const sec=document.getElementById("chapter");if(!sec||!sec.classList.contains("on")||!sec.contains(e.target))return;
   const el=t==="change"?e.target:e.target.closest("button");if(!el||(t==="change"&&!el.dataset.k&&!el.dataset.tk))return;
-  if(t==="click"){const d=el.dataset;if(d.chgo||d.chtab||d.chmore||d.chtest||d.go||d.mm||d.hing||d.fsgo||d.nsgo||d.ncgo||d.pinfo)return}
+  if(t==="click"){const d=el.dataset;if(d.chgo||d.chtab||d.chtp!=null||d.chmore||d.chtest||d.go||d.mm||d.hing||d.fsgo||d.nsgo||d.ncgo||d.pinfo)return}
   setTimeout(()=>{if(sec.classList.contains("on"))try{renderChapter(true)}catch(err){console.error(err)}},0)}));
 /* ---------- SUBJECT PAGES ---------- */
 let SOPEN={},FXOPEN={},topicD=store.get("bph_topics",{});
@@ -618,13 +668,13 @@ const BANK=[],BYID={};
 const OLDQ=new Set(["chem-48","chem-49","math-12"]); /* deleted from the rationalised NCERT syllabus */
 /* questions whose text repeats an earlier one in the same subject: kept resolvable by id, left out of lists and tests */
 let DUPQ=null;function isDupQ(id){if(!DUPQ){DUPQ=new Set();Object.keys(BANKRAW).forEach(k=>{const seen=new Set();(BANKRAW[k]||[]).forEach((r,i)=>{const t=String(r&&r[3]||"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim().toLowerCase();if(!t)return;if(seen.has(t))DUPQ.add(k+"-"+i);else seen.add(t)})})}return DUPQ.has(id)}
-KEYS.forEach(s=>BANKRAW[s].forEach((r,i)=>{if(OLDQ.has(s+"-"+i))return;const t=r[1].startsWith("sa")?"sa":r[1],m=t==="mcq"||t==="ar"?1:t==="case"?4:t==="la"?5:r[1]==="sa2"?2:r[1]==="sa3"?3:(r[2]>=2?3:2);const it={id:s+"-"+i,s,ch:r[0],chn:CHAP[s][r[0]],t,m,d:r[2],q:r[3],o:t==="ar"?AR_OPTS:(r[4]||null),a:r[5],sol:r[6]};if(!isDupQ(it.id))BANK.push(it);BYID[it.id]=it;}));
+KEYS.forEach(s=>BANKRAW[s].forEach((r,i)=>{if(OLDQ.has(s+"-"+i))return;const t=r[1].startsWith("sa")?"sa":r[1],m=t==="mcq"||t==="ar"?1:t==="case"?4:t==="la"?5:r[1]==="sa2"?2:r[1]==="sa3"?3:(r[2]>=2?3:2);const it={id:s+"-"+i,s,ch:r[0],chn:CHAP[s][r[0]],t,m,d:r[2],q:r[3],o:t==="ar"?AR_OPTS:(r[4]||null),a:r[5],sol:r[6],tp:r[7]};if(!isDupQ(it.id))BANK.push(it);BYID[it.id]=it;}));
 
 /* ---------- shared helpers ---------- */
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const dateKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const fmtMin=m=>m>=60?`${Math.floor(m/60)} h${m%60?" "+m%60+" min":""}`:`${m} min`;
-function logAttempt(s,chn,ok){const k=s+"|"+chn,v=att[k]||[0,0];v[1]++;if(ok)v[0]++;att[k]=v;store.set("bph_att",att);try{noteAttempt(s,chn,ok)}catch(e){}markActive()}
+function logAttempt(s,chn,ok){const k=s+"|"+chn,v=att[k]||[0,0];v[1]++;if(ok)v[0]++;att[k]=v;store.set("bph_att",att);try{noteAttempt(s,chn,ok)}catch(e){}markActive();try{xpQ(ok)}catch(e){}}
 function addMistake(id,item){mist[id]=Date.now();store.set("bph_mist",mist);if(item&&item.gen){GQ[id]=item;saveGQ()}}
 /* generated questions kept for the mistakes list: capped so storage cannot fill up; starred ones are kept first */
 const GQMAX=400;
@@ -685,7 +735,7 @@ function renderMistakes(){
 
 /* ---------- generated questions & lookups ---------- */
 let GQ=store.get("bph_gq",{});
-const getItem=id=>{if(BYID[id]||GQ[id])return BYID[id]||GQ[id];if(id.startsWith("gs~")){const [,s,ch]=id.split("~");seededFor(s,+ch);return SEEDID[id]}};
+const getItem=id=>{if(BYID[id]||GQ[id])return BYID[id]||GQ[id];if(id.startsWith("gs~")){const [,s,ch]=id.split("~");seededFor(s,+ch);return SEEDID[id]}if(id.startsWith("nc~"))return lvNcGet(id);if(id.startsWith("nt~"))return lvNtGet(id)};
 function mk(g,d,mode){const it=GENLIB.make(g,d,mode);it.chn=CHAP[it.s][it.ch];return it}
 const hasQ=(s,ch)=>BANK.some(x=>x.s===s&&x.ch===ch)||GEN.some(g=>g.s===s&&g.ch===ch);
 const dPick=diff=>diff==="mixed"?1+Math.floor(Math.random()*3):+diff;
@@ -842,7 +892,7 @@ function renderPapers(){
   pills("papersPills","papers");const s=cur.papers,bm=BOARD_META[s],box=document.getElementById("papersBox");
   const struct=P_BOARD[s].map((x,i)=>`${x[0]||String.fromCharCode(65+i)}: ${x[3]}×${x[4]}`).join(" · ");
   box.innerHTML=`<div class="card" style="--c:${C(s)};border-top:5px solid var(--c)">
-  <h2>${SUBJ[s].name}: 10 board-pattern papers</h2><p class="note" style="margin-top:0">${bm[0]} marks · ${fmtMin(bm[1])} · ${struct}. ${s==="eng"?"Reading, writing and literature sections, like the CBSE paper.":s==="paint"?"Theory paper only; the 70-mark practical is done in class.":s==="mus"?"Theory paper; the 70-mark practical is separate.":"Same sections and marks as the CBSE sample paper."} Papers 1–3 are easy, 4–7 mixed like the real exam, 8–10 hard. Each paper is fixed, so you can retake it and beat your score, and the ten papers use different questions wherever the question pool allows.</p>
+  <h2>${SUBJ[s].name}: 10 ${realPyq(s)||CLS==="10"?"board-pattern":"exam-pattern"} papers</h2><p class="note" style="margin-top:0">${bm[0]} marks · ${fmtMin(bm[1])} · ${struct}. ${s==="eng"?"Reading, writing and literature sections, like the CBSE paper.":s==="paint"?"Theory paper only; the 70-mark practical is done in class.":s==="mus"?"Theory paper; the 70-mark practical is separate.":(realPyq(s)?"Same sections and marks as the CBSE sample paper.":"Sections follow the CBSE pattern for "+CLSNAME()+" as closely as the question bank allows.")} Papers 1–3 are easy, 4–7 mixed like the real exam, 8–10 hard. Each paper is fixed, so you can retake it and beat your score, and the ten papers use different questions wherever the question pool allows.</p>
   <div class="plist">${paperRows("board",s)}</div></div>
   ${P_100[s]?`<div class="card" style="--c:${C(s)};border-top:5px solid var(--c)"><h2>${SUBJ[s].name}: 10 papers of 100 marks</h2><p class="note" style="margin-top:0">${fmtMin(180)} · ${P_100[s].map((x,i)=>`${String.fromCharCode(65+i)}: ${x[3]}×${x[4]}`).join(" · ")}. Longer than the board paper, for extra stamina. Same easy, mixed and hard grouping.</p><div class="plist">${paperRows("p100",s)}</div></div>`:`<p class="note">100-mark papers are for Physics, Chemistry and Maths.</p>`}
   <div class="card"><h2>Want a brand-new paper?</h2><p class="note" style="margin-top:0">A random paper in the same pattern, different every time.</p><div class="row"><label for="xpDiff" class="note" style="margin:0">Difficulty <select id="xpDiff" data-xpd="1">${Object.entries(DIFF_NAME).map(([v,n])=>`<option value="${v}" ${xpDiff===v?"selected":""}>${n}</option>`).join("")}</select></label><button class="btn ghost small" data-xpaper="board" data-xps="${s}">Random board paper</button>${P_100[s]?`<button class="btn ghost small" data-xpaper="p100" data-xps="${s}">Random 100-mark paper</button>`:""}</div></div>`;
@@ -1024,6 +1074,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
   if(d.bq){const x=getItem(d.bq),j=+d.bo;bankAns[x.id]=j;logAttempt(x.s,x.chn,j===x.a);if(j!==x.a)addMistake(x.id,x);refreshQ();}
   if(d.bsol){bankOpen[d.bsol]=!bankOpen[d.bsol];refreshQ();}
+  if(d.lvstart){const [s,g,tp,Lv]=d.lvstart.split("|");if(lvStart(s,+g,tp==="c"?null:+tp,+Lv))go("level");return}
   if(d.bstar){setBs(d.bstar,{bm:!bs(d.bstar).bm});refreshQ();}
   if(d.bgot){setBs(d.bgot,{st:bs(d.bgot).st==="got"?undefined:"got"});if(bs(d.bgot).st==="got"){delete mist[d.bgot];store.set("bph_mist",mist)}refreshQ();}
   if(d.brev){setBs(d.brev,{st:bs(d.brev).st==="rev"?undefined:"rev"});refreshQ();}
@@ -1116,6 +1167,7 @@ document.addEventListener("click",e=>{
   if(d.go) go(d.go);
   if(d.navtog){NAVST[d.navtog]=!NAVST[d.navtog];secMark(curPage())}
   if(d.inst)instAct(d.inst);
+  if(d.acctpick)acctPick(d.acctpick);
   if(d.themeToggle){const r=document.documentElement,curSk=r.dataset.skin==="future"?"future":(r.dataset.theme||"auto"),next={future:"light",light:"dark",dark:"future",auto:"future"}[curSk];if(next==="future"){r.dataset.skin="future";r.dataset.theme="dark"}else{delete r.dataset.skin;r.dataset.theme=next}store.set("bph_skin",next);document.querySelectorAll("[data-theme-toggle]").forEach(x=>{const t=x.querySelector("[data-skinlbl]")||x;t.textContent=SKINLABEL()})}
   if(d.pill){
     if(d.pill==="focus"&&FT.running) return;
@@ -1146,14 +1198,14 @@ window.addEventListener("load",()=>setTimeout(()=>{try{scrollTo(0,0)}catch(e){}}
 
 /* ---------- SHORT NOTES + NCERT CORNER ---------- */
 const NCX={};KEYS.forEach(s=>{NCX[s]={byCh:{},old:[]};((window.NCD||{})[s]||[]).forEach(e=>{if(e.ch===null)NCX[s].old.push(e);else NCX[s].byCh[e.ch]=e})});
-const NCST=Object.assign({book:"new",s:"phy",ns:"phy",nq:"",open:{},ans:{}},store.get("bph_ncst",{}));NCST.open={};NCST.ans={};if(!KEYS.includes(NCST.s))NCST.s=KEYS[0];if(!KEYS.includes(NCST.ns))NCST.ns=KEYS[0];
+const NCST=Object.assign({book:"new",s:"phy",ns:"phy",nq:"",open:{},ans:{}},store.get("bph_ncst",{}));NCST.open={};NCST.ans={};if(CLS!=="12")NCST.book="new";if(!KEYS.includes(NCST.s))NCST.s=KEYS[0];if(!KEYS.includes(NCST.ns))NCST.ns=KEYS[0];
 const ncDone=store.get("bph_ncdone",{});
 function saveNC(){store.set("bph_ncst",{book:NCST.book,s:NCST.s,ns:NCST.ns})}
 function ncEsc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function parseNotes(txt,book){const out=[];let cur=null;txt.split("\n").forEach(l=>{l=l.trim();if(!l)return;if(l.startsWith("## ")){cur={h:l.slice(3),pts:[],old:/^old book only/i.test(l.slice(3))};out.push(cur)}else if(l.startsWith("- ")&&cur)cur.pts.push(l.slice(2))});return book==="new"?out.filter(x=>!x.old):out}
 function ncChapters(s,book){const list=CHAP[s].map((n,i)=>({key:`${s}~${i}`,name:n,e:NCX[s].byCh[i],old:false}));if(book==="old")NCX[s].old.forEach((e,j)=>list.push({key:`${s}~o${j}`,name:e.oldName,e,old:true}));return list.filter(c=>c.e)}
-function bookToggle(attr){return `<div class="seg" role="group" aria-label="Which NCERT book">${[["new","New book (2023 onwards)"],["old","Old book (before 2023)"]].map(([v,l])=>`<button class="${NCST.book===v?"on":""}" ${attr}="${v}" aria-pressed="${NCST.book===v}">${l}</button>`).join("")}</div>`}
-function bookNote(){return NCST.book==="new"?`<p class="note" style="margin:8px 0 0">Showing the <b>rationalised NCERT books</b> that the 2026–27 board exam follows. Topics removed from the books are hidden.</p>`:`<p class="note" style="margin:8px 0 0">Showing <b>everything from the old books</b>, including chapters and topics that were removed in 2023. Items marked <span class="tag oldtag">Old book</span> are <b>not</b> in your board syllabus now; read them only for extra understanding.</p>`}
+function bookToggle(attr){if(CLS!=="12")return "";return `<div class="seg" role="group" aria-label="Which NCERT book">${[["new","New book (2023 onwards)"],["old","Old book (before 2023)"]].map(([v,l])=>`<button class="${NCST.book===v?"on":""}" ${attr}="${v}" aria-pressed="${NCST.book===v}">${l}</button>`).join("")}</div>`}
+function bookNote(){if(CLS!=="12")return `<p class="note" style="margin:0">Notes follow the NCERT books for ${CLSNAME()} prescribed for 2026-27${CLS==="9"?" (the new books: Ganita Manjari, Exploration, Understanding Society, Kaveri, Ganga)":""}.</p>`;return NCST.book==="new"?`<p class="note" style="margin:8px 0 0">Showing the <b>rationalised NCERT books</b> that the 2026–27 board exam follows. Topics removed from the books are hidden.</p>`:`<p class="note" style="margin:8px 0 0">Showing <b>everything from the old books</b>, including chapters and topics that were removed in 2023. Items marked <span class="tag oldtag">Old book</span> are <b>not</b> in your board syllabus now; read them only for extra understanding.</p>`}
 
 function renderNotes(){
   const box=document.getElementById("notesBox");if(!box)return;const s=NCST.ns,q=NCST.nq.trim().toLowerCase();
@@ -1166,8 +1218,9 @@ function renderNotes(){
   box.innerHTML=shown?cards:`<div class="empty">Nothing matches “${ncEsc(NCST.nq)}”. Try another word.</div>`;
 }
 
+function ncExName(){return CLS==="9"?"Important questions":"Textbook exercises"}
 function ncItems(c){const book=NCST.book,ex=((window.NCEX||{})[c.key.split("~")[0]]||{})[c.old?"x":c.key.split("~")[1]]||[];
-  const exl=c.old?[]:ex.map(r=>({k:`${c.key}~x${r[0]}`,lab:"Ex "+r[0],q:r[1],a:r[2],old:r[3]==="old",ex:true}));
+  const exl=c.old?[]:ex.map(r=>({k:`${c.key}~x${r[0]}`,lab:(CLS==="9"?"Q":"Ex ")+r[0],q:r[1],a:r[2],old:r[3]==="old",ex:true}));
   const iq=c.e.qs.map((r,i)=>({k:`${c.key}~${i}`,lab:"",q:r[0],a:r[1],old:r[2]==="old",ex:false}));
   const f=x=>book==="old"||!x.old;return {ex:exl.filter(f),iq:iq.filter(f)}}
 function ncQ(x,n){const a=!!NCST.ans[x.k];return `<div class="ncq ${ncDone[x.k]?"done":""}"><div class="qhead"><span class="tag m">${x.lab||"Q"+n}</span>${x.old?`<span class="tag oldtag">Old book</span>`:""}</div><div class="qt">${x.q}</div>${a?`<div class="ans"><b>Answer:</b> ${x.a}</div>`:""}<div class="row" style="margin-top:8px"><button class="btn small" data-ncans="${x.k}">${a?"Hide answer":"Show answer"}</button><button class="btn ghost small ${ncDone[x.k]?"active":""}" data-ncdone="${x.k}">${ncDone[x.k]?"Understood ✓":"Mark as understood"}</button></div></div>`}
@@ -1177,10 +1230,11 @@ function renderNcert(){
   document.getElementById("ncertBook").innerHTML=bookToggle("data-ncbook")+bookNote();
   if(s==="mus"){box.innerHTML=`<div class="empty">NCERT has no Class 12 textbook for Hindustani Music, so there are no NCERT questions here. Use <button class="linkbtn" data-nsgo="mus">Short notes</button>, the Question bank and the PYQs for Music.</div>`;return}
   const chs=ncChapters(s,NCST.book).map(c=>Object.assign(c,{it:ncItems(c)})).filter(c=>c.it.ex.length+c.it.iq.length);
+  if(!chs.length){box.innerHTML=`<div class="empty">${SUBJ[s].name} has no NCERT textbook, so there are no NCERT questions here. Practise it in the <button class="linkbtn" data-go="bank">Question bank</button> and revise from the <button class="linkbtn" data-nsgo="${s}">Short notes</button>.</div>`;return}
   let tot=0,dn=0,nex=0;chs.forEach(c=>c.it.ex.concat(c.it.iq).forEach(x=>{tot++;if(ncDone[x.k])dn++;if(x.ex)nex++}));
-  box.innerHTML=`<div class="card" style="--c:${C(s)}"><div class="row" style="justify-content:space-between"><div><b>${dn} of ${tot}</b> questions marked as understood${nex?` <span class="note">(${nex} textbook exercise questions + ${tot-nex} extra important questions)</span>`:""}</div><div class="row"><button class="btn ghost small" data-ncall="1">Open all chapters</button><button class="btn ghost small" data-ncnone="1">Close all</button></div></div><div class="bar" style="margin-top:8px"><i style="width:${tot?Math.round(dn*100/tot):0}%"></i></div></div>`+
+  box.innerHTML=(CLS==="9"?`<p class="note" style="margin:0">Your Class 9 NCERT books are new in 2026-27, so these are important questions on each chapter, written from its content. They are not numbered like the exercises in your book.</p>`:"")+`<div class="card" style="--c:${C(s)}"><div class="row" style="justify-content:space-between"><div><b>${dn} of ${tot}</b> questions marked as understood${nex?` <span class="note">(${nex} ${CLS==="9"?"important questions":"textbook exercise questions"} + ${tot-nex} ${CLS==="9"?"more practice questions":"extra important questions"})</span>`:""}</div><div class="row"><button class="btn ghost small" data-ncall="1">Open all chapters</button><button class="btn ghost small" data-ncnone="1">Close all</button></div></div><div class="bar" style="margin-top:8px"><i style="width:${tot?Math.round(dn*100/tot):0}%"></i></div></div>`+
   chs.map(c=>{const all=c.it.ex.concat(c.it.iq),cd=all.filter(x=>ncDone[x.k]).length,op=!!NCST.open[c.key];
-    return `<div class="card ncch" id="nc-${c.key}" style="--c:${C(s)};border-left:5px solid var(--c)"><button class="nchead" data-ncopen="${c.key}" aria-expanded="${op}"><span><b>${c.name}</b>${c.old?` <span class="tag oldtag">Old book only</span>`:""}</span><span class="sc">${cd}/${all.length} understood ${op?"▲":"▼"}</span></button>${op?`<div class="nclist">${c.it.ex.length?`<div class="ih">Textbook exercises (${c.it.ex.length})</div>${c.it.ex.map((x,n)=>ncQ(x,n+1)).join("")}`:""}${c.it.iq.length?`<div class="ih">${c.it.ex.length?"More important questions":"Important NCERT questions"} (${c.it.iq.length})</div>${c.it.iq.map((x,n)=>ncQ(x,n+1)).join("")}`:""}<div class="row" style="margin-top:6px"><button class="btn ghost small" data-nsgo="${c.key}">Read the short notes</button></div></div>`:""}</div>`}).join("");
+    return `<div class="card ncch" id="nc-${c.key}" style="--c:${C(s)};border-left:5px solid var(--c)"><button class="nchead" data-ncopen="${c.key}" aria-expanded="${op}"><span><b>${c.name}</b>${c.old?` <span class="tag oldtag">Old book only</span>`:""}</span><span class="sc">${cd}/${all.length} understood ${op?"▲":"▼"}</span></button>${op?`<div class="nclist">${c.it.ex.length?`<div class="ih">${ncExName()} (${c.it.ex.length})</div>${c.it.ex.map((x,n)=>ncQ(x,n+1)).join("")}`:""}${c.it.iq.length?`<div class="ih">${c.it.ex.length?"More important questions":"Important NCERT questions"} (${c.it.iq.length})</div>${c.it.iq.map((x,n)=>ncQ(x,n+1)).join("")}`:""}<div class="row" style="margin-top:6px"><button class="btn ghost small" data-nsgo="${c.key}">Read the short notes</button></div></div>`:""}</div>`}).join("");
 }
 function ncFocus(prefix,key){setTimeout(()=>{const el=document.getElementById(prefix+key);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},80)}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -1201,11 +1255,29 @@ document.addEventListener("input",e=>{if(e.target.id==="ntQ"){NCST.nq=e.target.v
 /* ---------- stream chooser page ---------- */
 const streamName=()=>STREAM&&STREAMS[STREAM.id]?STREAMS[STREAM.id].name:"Physics, Chemistry, Maths, English, Painting, Music";
 let customPick=new Set(STREAM&&STREAM.id==="custom"?STREAM.keys:KEYS);
-function renderStreams(){const box=document.getElementById("streamBox");if(!box)return;const allK=Object.keys(SUBJ);
-  box.innerHTML=`<div class="stgrid">${["med","nonmed","nda","com","arts"].map(id=>{const S=STREAMS[id],on=STREAM&&STREAM.id===id;return `<div class="stcard ${on?"on":""}"><div class="sticon" aria-hidden="true">${icon({med:"neet",nonmed:"jee",nda:"nda",com:"com",arts:"arts"}[id])}</div><h2>${S.name}</h2><p class="note" style="margin:0 0 10px">${S.sub}</p><div class="stsubs">${S.keys.map(k=>`<span class="stchip" style="--c:${C(k)}">${SUBJ[k].name}</span>`).join("")}${S.opt.map(k=>`<label class="stopt" for="opt-${id}"><input type="checkbox" id="opt-${id}" data-stopt="${id}" ${on&&STREAM.opt?"checked":""}> + ${SUBJ[k].name} (optional)</label>`).join("")}</div><button class="btn" data-stream="${id}">${on?"Open "+S.name:"Choose "+S.name}</button>${on?`<span class="tag" style="margin-left:8px">Current</span>`:""}</div>`}).join("")}</div>
+const CLASSINFO={
+  "9":{t:"Class 9",tag:"Masti wali padhai",d:"Stories, games, XP and levels with the new 2026-27 NCERT books: Ganita Manjari, Exploration, Understanding Society, Kaveri and Ganga.",ic:"🎮",subs:"Maths · Science · SST · English · Hindi"},
+  "10":{t:"Class 10",tag:"Board exam 2027",d:"Phase 1 from 16 Feb 2027, Phase 2 in May. Notes, formulas, board-style questions, tests and a JEE/NEET foundation challenge.",ic:"🎯",subs:"Maths · Science · SST · English · Hindi A or B"},
+  "11":{t:"Class 11",tag:"All streams",d:"School exams plus an early start on JEE, NEET, NDA, CA, CUET and CLAT with Class 11 chapters.",ic:"🚀",subs:"Medical · Non-Medical · Commerce · Arts · NDA"},
+  "12":{t:"Class 12",tag:"Boards + entrance",d:"Boards 2027 plus JEE, NEET, NDA, CA, CUET and CLAT: notes, NCERT, PYQs, mocks and revision.",ic:"🎓",subs:"Medical · Non-Medical · Commerce · Arts · NDA"}};
+function renderClasses(){const box=document.getElementById("classBox");if(!box)return;
+  const hl=document.getElementById("classHello");if(hl){const w=window.__WELCOME;hl.innerHTML=w?`<div class="hello">${w.kind==="new"?"Welcome":"Welcome back"}${w.name?`, <b>${escH(w.name)}</b>`:""}! Choose your class to continue.${CLASS?" Your current class is marked <b>Current</b>.":""}</div>`:""}
+  box.innerHTML=`<div class="clsgrid">${CLASSES.map(c=>{const I=CLASSINFO[c],on=CLASS===c;return `<div class="clscard c${c} ${on?"on":""}"><div class="clstop"><span class="clsic" aria-hidden="true">${I.ic}</span><span class="clsnum">${c}</span></div><h2>${I.t}</h2><div class="clstag">${I.tag}</div><p class="note">${I.d}</p><div class="clssubs">${I.subs}</div><div class="row" style="margin-top:auto"><button class="btn" data-cls="${c}">${on?"Continue in "+I.t:"Choose "+I.t}</button>${on?`<span class="tag">Current</span>`:""}</div></div>`}).join("")}</div><p class="note">Progress is saved separately for every class, so you can switch back any time.</p>`}
+function chooseClass(c){if(!CLASSES.includes(c))return;store.set("bph_class",c);let nx="streams";if(c==="9")nx="home";else if(c==="10")nx=store.get("bph_stream10",null)?"home":"streams";window.__softReload(nx)}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.cls)chooseClass(b.dataset.cls)});
+function renderStreams(){const box=document.getElementById("streamBox");if(!box)return;const allK=CLASSKEYS();
+  try{const ph=document.querySelector("#streams .pagehead");if(ph){ph.querySelector(".eyebrow").textContent="CBSE "+CLSNAME();if(CLS==="10"||CLS==="9"){ph.querySelector("h1").textContent="Your "+CLSNAME()+" subjects";ph.querySelector("p").textContent=CLS==="10"?"Pick your Hindi course, then open Class 10. Maths, Science, Social Science and English are always included.":"Class 9 has one set of subjects. Open it to start."}}}catch(e){}
+  if(CLS==="10"||CLS==="9"){box.innerHTML=streams910();return}
+  box.innerHTML=`<div class="stgrid">${["med","nonmed","nda","com","arts"].map(id=>{const S=STREAMS[id],on=STREAM&&STREAM.id===id;return `<div class="stcard ${on?"on":""}"><div class="sticon" aria-hidden="true">${icon({med:"neet",nonmed:"jee",nda:"nda",com:"com",arts:"arts"}[id])}</div><h2>${S.name}</h2><p class="note" style="margin:0 0 10px">${S.sub}</p><div class="stsubs">${S.keys.filter(k=>SUBJ[k]).map(k=>`<span class="stchip" style="--c:${C(k)}">${SUBJ[k].name}</span>`).join("")}${S.opt.filter(k=>SUBJ[k]).map(k=>`<label class="stopt" for="opt-${id}"><input type="checkbox" id="opt-${id}" data-stopt="${id}" ${on&&STREAM.opt?"checked":""}> + ${SUBJ[k].name} (optional)</label>`).join("")}</div><button class="btn" data-stream="${id}">${on?"Open "+S.name:"Choose "+S.name}</button>${on?`<span class="tag" style="margin-left:8px">Current</span>`:""}</div>`}).join("")}</div>
   <div class="card" style="margin-top:16px"><h2>My own subjects</h2><p class="note" style="margin-top:0">Studying a different mix? Tick exactly the subjects you take.</p><div class="stsubs">${allK.map(k=>`<label class="stpick" style="--c:${C(k)}" for="pk-${k}"><input type="checkbox" id="pk-${k}" data-stpick="${k}" ${customPick.has(k)?"checked":""}> ${SUBJ[k].name}</label>`).join("")}</div><button class="btn" data-stream="custom" ${customPick.size?"":"disabled"}>Open my ${customPick.size} subjects</button></div>
   <p class="note">Your progress, ticks and scores for each subject are kept when you switch streams.</p>`}
-function chooseStream(id){const o={id,mode:id==="custom"?"board":undefined};if(id==="custom")o.keys=[...customPick];else{const c=document.getElementById("opt-"+id);o.opt=!!(c&&c.checked)}store.set("bph_stream",o);window.__softReload(id==="custom"?"home":"modes")}
+function streams910(){if(CLS==="9"){const S=STREAMS9.c9;return `<div class="stgrid"><div class="stcard on"><div class="sticon" aria-hidden="true">🎮</div><h2>${S.name}</h2><p class="note" style="margin:0 0 10px">${S.sub}</p><div class="stsubs">${S.keys.filter(k=>SUBJ[k]).map(k=>`<span class="stchip" style="--c:${C(k)}">${SUBJ[k].name}</span>`).join("")}</div><button class="btn" data-stream="c9">Open Class 9</button></div></div><div class="row" style="margin-top:14px"><button class="btn ghost small" data-go="classes">Change class</button></div>`}
+  const S=STREAMS10.c10,h=STREAM&&STREAM.id==="c10"?(STREAM.hindi||"A"):"A",opt=(v,l,d)=>`<label class="hinopt" for="hin10-${v}"><input type="radio" name="hin10" id="hin10-${v}" value="${v}" ${h===v?"checked":""}><span><b>${l}</b><small>${d}</small></span></label>`;
+  return `<div class="stgrid"><div class="stcard ${STREAM&&STREAM.id==="c10"?"on":""}"><div class="sticon" aria-hidden="true">🎯</div><h2>Class 10 · Board 2027</h2><p class="note" style="margin:0 0 10px">Phase 1 from 16 February 2027, Phase 2 in May. Always included:</p><div class="stsubs">${S.keys.filter(k=>SUBJ[k]).map(k=>`<span class="stchip" style="--c:${C(k)}">${SUBJ[k].name}</span>`).join("")}</div>
+  <fieldset class="hinset"><legend>Hindi course</legend>${opt("A","Hindi Course A","Kshitij + Kritika (code 002)")}${opt("B","Hindi Course B","Sparsh + Sanchayan (code 085)")}${opt("none","No Hindi","I take another language")}</fieldset>
+  <button class="btn" data-stream="c10">${STREAM&&STREAM.id==="c10"?"Save and open Class 10":"Open Class 10"}</button></div></div>
+  <div class="row" style="margin-top:14px"><button class="btn ghost small" data-go="classes">Change class</button></div>`}
+function chooseStream(id){const o={id,mode:id==="custom"?"board":undefined};if(id==="custom")o.keys=[...customPick];else if(id==="c10"){const r=document.querySelector('input[name="hin10"]:checked');o.hindi=r?r.value:"A";o.mode="board"}else if(id==="c9"){o.mode="board"}else{const c=document.getElementById("opt-"+id);o.opt=!!(c&&c.checked)}store.set(SKEY,o);window.__softReload(id==="custom"||id==="c9"||id==="c10"?"home":"modes")}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.stream)chooseStream(b.dataset.stream)});
 document.addEventListener("change",e=>{const d=e.target.dataset;if(d.stpick){if(e.target.checked)customPick.add(d.stpick);else customPick.delete(d.stpick);renderStreams()}});
 
@@ -1269,7 +1341,7 @@ const EXAMS={
   cover:"All five sections have practice here: English (vocabulary and grammar), static GK, legal reasoning (principle–facts questions), logical reasoning (including critical reasoning) and quantitative techniques. The real CLAT is passage-based and about a quarter is current affairs — use the official sample papers and daily news (see GK & current affairs). The legal reasoning pool is still small (20 questions), so the full mock repeats fewer of them.",
   tips:["Read a good newspaper editorial every day: it builds reading speed for passage-based questions and covers current affairs.","Legal reasoning needs no prior law knowledge: apply the principle given in the passage strictly.","Practise full 2-hour papers to manage time across five sections.","With −0.25 per wrong answer, smart guessing after eliminating options is fine."]}
 };
-const MODES={med:["board","neet"],nonmed:["board","jee"],nda:["board","nda"],com:["board","ca","cuet"],arts:["board","cuet","clat"],custom:["board"]};
+const MODES={med:["board","neet"],nonmed:["board","jee"],nda:["board","nda"],com:["board","ca","cuet"],arts:["board","cuet","clat"],custom:["board"],c9:["board"],c10:["board"]};
 const MODE=STREAM&&STREAM.mode&&STREAM.mode!=="board"?STREAM.mode:"board";
 const NEEDMODE=!!(STREAM&&!STREAM.mode&&MODES[STREAM.id]&&MODES[STREAM.id].length>1);
 let EXSEL={jee:"jee"};try{EXSEL.jee=sessionStorage.getItem("bph_jeesel")||"jee"}catch(e){}
@@ -1280,7 +1352,7 @@ const ALLCH=k=>SUBJ[k]?SUBJ[k].units.flatMap(u=>u[2]).map(n=>n.replace(/\s*\(\d+
 function mockRows(k){if(k==="gk")return ["phy","chem","bio","hist","geo","pol","eco","sgk"].flatMap(x=>mockRows(x));
   return (BANKRAW[k]||[]).map((r,i)=>[r,i]).filter(([r,i])=>(r[1]==="mcq"||r[1]==="ar")&&!isDupQ(k+"-"+i)).map(([r,i])=>({id:k+"-"+i,s:k,ch:r[0],d:r[2],chn:ALLCH(k)[r[0]],q:r[3],o:r[1]==="ar"?AR_OPTS:r[4],a:r[5],sol:r[6],src:"Hand-written"}))}
 function mockGens(k,ch){const ks=k==="gk"?["bio","chem","phy","sgk"]:[k];return GEN.filter(g=>ks.includes(g.s)&&g.kind==="num"&&(ch==null||g.ch===ch))}
-function mockPick(k,n,ch,opt){opt=opt||{};if(opt.c11&&ch==null&&!opt.only&&SUBJ[k+"11"]){const h=Math.ceil(n/2);return shuffle(mockPick(k,h,null,Object.assign({},opt,{only:1})).concat(mockPick(k+"11",n-h,null,Object.assign({},opt,{only:1,hi:null}))))}let rows=mockRows(k).filter(x=>ch==null||x.ch===ch);if(opt.hard)rows=rows.filter(x=>x.d>=2);
+function mockPick(k,n,ch,opt){opt=opt||{};if(CLS==="11"&&SUBJ[k+"11"]){k=k+"11";opt=Object.assign({},opt,{c11:false,hi:null})}if(opt.c11&&ch==null&&!opt.only&&SUBJ[k+"11"]){const h=Math.ceil(n/2);return shuffle(mockPick(k,h,null,Object.assign({},opt,{only:1})).concat(mockPick(k+"11",n-h,null,Object.assign({},opt,{only:1,hi:null}))))}let rows=mockRows(k).filter(x=>ch==null||x.ch===ch);if(opt.hard)rows=rows.filter(x=>x.d>=2);
   const gens=mockGens(k,ch),out=[],seen=new Set();const W=opt.hi?(c=>opt.hi.includes(c)?3:1):null;
   rows=shuffle(rows);let ri=0,t=0;
   while(out.length<n&&t<n*12){t++;const useGen=gens.length&&(ri>=rows.length||Math.random()<(k==="bio"||k==="eng"||k==="gk"?0.35:0.7));
@@ -1292,7 +1364,7 @@ const SUPN={"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","
 function parseNum(a){let t=String(a).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g,c=>SUPN[c]).replace(/−/g,"-").replace(/^₹/,"").trim();const m=t.match(/^(-?\d+(?:\.\d+)?)(?:\s*×\s*10(-?\d+))?(.*)$/);if(!m)return null;let v=+m[1];if(m[2])v*=Math.pow(10,+m[2]);let rest=m[3].trim();
   const fr=rest.match(/^\/(\d+)(.*)$/);if(fr){v/=+fr[1];rest=fr[2].trim()}if(/[√π:,()=<>±+]/.test(rest)||/^-/.test(rest)||/\d/.test(rest.replace(/[A-Za-z]\d/g,"")))return null;return {v,unit:rest}}
 function mkNumOK(q,a){const x=parseFloat(String(a).replace(/−/g,"-").replace(/,/g,""));if(!isFinite(x))return false;const tol=Math.max(Math.abs(q.val)*0.02,1e-9);return Math.abs(x-q.val)<=tol}
-function mkGensFor(k,ch,opt){let g=mockGens(k,ch);if(opt&&opt.c11&&ch==null&&SUBJ[k+"11"]&&Math.random()<.5){const g2=mockGens(k+"11",null);if(g2.length)g=g2}return g}
+function mkGensFor(k,ch,opt){if(CLS==="11"&&SUBJ[k+"11"]){k=k+"11";opt=Object.assign({},opt,{c11:false})}let g=mockGens(k,ch);if(opt&&opt.c11&&ch==null&&SUBJ[k+"11"]&&Math.random()<.5){const g2=mockGens(k+"11",null);if(g2.length)g=g2}return g}
 function mockPickNum(k,n,ch,opt){opt=opt||{};const out=[],seen=new Set();let t=0;while(out.length<n&&t<n*40){t++;const gens=mkGensFor(k,ch,opt);if(!gens.length)break;const g=GENLIB.pick(gens),r=g.f(opt.hard?3:1+Math.floor(Math.random()*3)),pv=parseNum(r.ans);if(!pv||/×/.test(r.ans)||Math.abs(pv.v)>=1e6||(pv.v!==0&&Math.abs(pv.v)<1e-3)||seen.has(r.q))continue;pv.unit=String(r.ans).replace(/^[^A-Za-z%°]*/,"").trim();seen.add(r.q);
   out.push({id:`n~${g.s}~${g.ch}~${Date.now().toString(36)}${out.length}`,s:g.s,ch:g.ch,chn:ALLCH(g.s)[g.ch],t:"num",q:r.q,val:pv.v,unit:pv.unit,ans:r.ans,sol:r.sol,src:"Generated",d:opt.hard?3:2})}return out}
 function mockPickMulti(k,n,ch,opt){opt=opt||{};const out=[];let t=0;while(out.length<n&&t<n*20){t++;const gens=mkGensFor(k,ch,opt);if(gens.length<2)break;const items=[],qs=new Set();let u=0;while(items.length<4&&u<30){u++;const g=GENLIB.pick(gens),r=g.f(opt.hard?3:2);if(qs.has(r.q)||!r.w||!r.w.some(w=>String(w)!==String(r.ans)))continue;qs.add(r.q);items.push({g,r})}if(items.length<4)continue;
@@ -1382,17 +1454,17 @@ function renderX(page){const box=document.getElementById(page);if(!box||MODE==="
   if(page==="xmock")body=xhead(page,"Mock tests","Timed, with a question palette, mark-for-review and the real negative marking. New questions every attempt.")+`<div class="card"><div class="plist">${E.papers.map(p=>{const n=p.parts.reduce((a,x)=>a+x[2],0),b=best(p.id);return `<div class="prow"><div><b>${p.name}</b><small class="note" style="display:block;margin:0">${n} questions · ${fmtMin(p.mins)} · +${p.pos}/−${p.neg} · ${p.parts.map(x=>x[1]+" "+x[2]).join(", ")}</small></div><span class="sc">${b!==null?`Best <b>${b}/${n*p.pos}</b>`:"Not attempted"}</span><button class="btn small" data-mkstart="${ex}|${p.id}">Start</button></div>`}).join("")}</div>${ex==="jee"?`<p class="note">JEE Main papers include numerical-value questions: type the number in the answer box.</p>`:""}</div>`;
   if(page==="xpredict")body=xhead(page,"Predicted papers",`Three full-length papers each week (Set A, B, C), built mostly from the chapters and concepts that have carried the most questions in past ${E.name} papers. They change every week. They are practice papers weighted by past trends — no one can know the real questions in advance.`)+predictHTML(ex);
   if(page==="xtopics")body=xhead(page,"Topics asked again and again","Concepts that appear in almost every year's paper. Practise each one with 10 fresh questions.")+(E.rep?Object.entries(E.rep).map(([k,list])=>`<div class="card"><h2 style="color:${C(k)}">${SUBJ[k]?SUBJ[k].name:k}</h2><div class="replist">${list.map(([t,ci])=>`<div class="reprow"><span>${t}</span><button class="mini" data-mkch="${ex}|${k}|${ci}">Practise 10</button></div>`).join("")}</div></div>`).join(""):`<div class="empty">Not available for this exam.</div>`);
-  if(page==="xchap")body=xhead(page,"Chapter practice","10 exam-style questions from one chapter, with negative marking. ★ = chapters that carry many questions in past papers."+(E.c11?" Class 12 chapters first, then Class 11.":""))+((E.subs||[]).concat(E.c11?(E.subs||[]).map(k=>k+"11"):[]).filter(k=>SUBJ[k]).map(k=>`<div class="card"><h2 style="color:${C(k)}">${SUBJ[k].name}</h2><div class="chiprow">${ALLCH(k).map((c,i)=>`<button class="chip2" data-mkch="${ex}|${k}|${i}">${(E.hi[k]||[]).includes(i)?"★ ":""}${c}</button>`).join("")}</div></div>`).join("")||`<div class="empty">Chapter practice isn't available for this exam. Use Daily practice and Mock tests.</div>`);
+  if(page==="xchap")body=xhead(page,"Chapter practice","10 exam-style questions from one chapter, with negative marking. ★ = chapters that carry many questions in past papers."+(E.c11&&CLS!=="11"?" Class 12 chapters first, then Class 11.":CLS==="11"?" Class 11 chapters only, because you are in Class 11.":""))+((CLS==="11"?(E.subs||[]).map(k=>SUBJ[k+"11"]?k+"11":k):(E.subs||[]).concat(E.c11?(E.subs||[]).map(k=>k+"11"):[])).filter(k=>SUBJ[k]).map(k=>`<div class="card"><h2 style="color:${C(k)}">${SUBJ[k].name}</h2><div class="chiprow">${ALLCH(k).map((c,i)=>`<button class="chip2" data-mkch="${ex}|${k}|${i}">${(E.hi[k]||[]).includes(i)?"★ ":""}${c}</button>`).join("")}</div></div>`).join("")||`<div class="empty">Chapter practice isn't available for this exam. Use Daily practice and Mock tests.</div>`);
   if(page==="xpast")body=xhead(page,"Previous papers by year","")+`<div class="card">${xPast(ex)}</div>`;
   box.innerHTML=`<div class="stack">${body}</div>`}
 function renderAllX(){XPAGES.forEach(([id])=>renderX(id))}
 /* ---------- choose board or exam ---------- */
-const MODEINFO={board:["Class 12 Board exam","CBSE board preparation: chapter checklists, notes, NCERT, question bank, chapter tests and full board papers."],neet:["NEET UG","Medical entrance: daily practice, NEET-pattern mocks, predicted paper, repeated topics and year-wise papers."],jee:["JEE Main & Advanced","Engineering entrance: daily practice, JEE-pattern mocks, predicted paper, repeated topics and year-wise papers."],nda:["NDA","Defence entrance: Maths and GAT practice, NDA-pattern mocks and year-wise papers."],ca:["CA Foundation","Chartered Accountancy: exam pattern, CA stages, practice for Paper 3 (maths) and Paper 4 (economics)."],cuet:["CUET UG","University entrance: 50-question domain tests for your subjects, +5/−1 marking, year-wise papers."],clat:["CLAT","Law entrance: pattern, sections, English and GK practice, year-wise papers."]};
+const MODEINFO={board:CLS==="11"?["Class 11 school exams","CBSE Class 11 preparation: chapter checklists, notes, question bank, chapter tests and full practice papers."]:["Class 12 Board exam","CBSE board preparation: chapter checklists, notes, NCERT, question bank, chapter tests and full board papers."],neet:["NEET UG","Medical entrance: daily practice, NEET-pattern mocks, predicted paper, repeated topics and year-wise papers."],jee:["JEE Main & Advanced","Engineering entrance: daily practice, JEE-pattern mocks, predicted paper, repeated topics and year-wise papers."],nda:["NDA","Defence entrance: Maths and GAT practice, NDA-pattern mocks and year-wise papers."],ca:["CA Foundation","Chartered Accountancy: exam pattern, CA stages, practice for Paper 3 (maths) and Paper 4 (economics)."],cuet:["CUET UG","University entrance: 50-question domain tests for your subjects, +5/−1 marking, year-wise papers."],clat:["CLAT","Law entrance: pattern, sections, English and GK practice, year-wise papers."]};
 function renderModes(){const box=document.getElementById("modeBox");if(!box)return;const st=STREAM&&STREAMS[STREAM.id];
   if(!st){box.innerHTML=`<div class="empty">Choose a stream first. <button class="linkbtn" data-go="streams">Choose stream</button></div>`;return}
   const ms=MODES[STREAM.id]||["board"];
   box.innerHTML=`<p class="note" style="margin-top:0">${st.name} stream. Pick one — each opens its own separate section, so board and entrance preparation never mix. You can switch any time from the button at the top of the menu.</p><div class="stgrid">${ms.map(m=>{const on=STREAM.mode===m||(!STREAM.mode&&false);return `<div class="stcard ${MODE===m&&STREAM.mode?"on":""}"><div class="sticon" aria-hidden="true">${icon(m==="board"?"home":m==="jee"?"jee":m==="neet"?"neet":m==="nda"?"nda":m==="ca"?"com":m==="cuet"?"ncert":"tips")}</div><h2>${MODEINFO[m][0]}</h2><p class="note" style="margin:0 0 14px">${MODEINFO[m][1]}</p><button class="btn" data-mode="${m}">${MODE===m&&STREAM.mode?"Continue":"Open "+MODEINFO[m][0]}</button></div>`}).join("")}</div><div class="row" style="margin-top:14px"><button class="btn ghost small" data-go="streams">Change stream</button></div>`}
-function chooseMode(m){const o=Object.assign({},STREAM,{mode:m});store.set("bph_stream",o);window.__softReload(m==="board"?"home":"xhome")}
+function chooseMode(m){const o=Object.assign({},STREAM,{mode:m});store.set(SKEY,o);window.__softReload(m==="board"?"home":"xhome")}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.mode)chooseMode(d.mode);
   if(d.exsel){EXSEL.jee=d.exsel;try{sessionStorage.setItem("bph_jeesel",d.exsel)}catch(err){}renderAllX();try{renderExamInfo();const a=document.querySelector(".sec.on");if(a)pageInfo(a.id)}catch(_){}}
@@ -1418,7 +1490,7 @@ document.addEventListener("change",e=>{const d=e.target.dataset;if(d.pastpaper){
 
 /* ---------- extra pages: flashcards, saved questions, weak chapters, GK & current affairs ---------- */
 EXAMS.brd={name:"Practice",papers:[{id:"x",name:"Practice",mins:15,pos:1,neg:0,parts:[]}],hi:{},daily:[]};
-function modeSubjects(){if(MODE==="board")return KEYS.filter(k=>SUBJ[k]);const E=EXAMS[CUREX()],set=[];const add=k=>{if(k==="gk")k="sgk";if(SUBJ[k]&&!set.includes(k))set.push(k)};(E.subs||[]).forEach(add);(E.papers||[]).forEach(p=>p.parts.forEach(x=>add(x[0])));if(E.c11)set.slice().forEach(k=>add(k+"11"));if(MODE==="jee"){["phy","chem","math"].forEach(k=>{add(k);add(k+"11")})}return set}
+function modeSubjects(){if(MODE==="board")return KEYS.filter(k=>SUBJ[k]);const E=EXAMS[CUREX()],set=[];const add=k=>{if(k==="gk")k="sgk";if(CLS==="11"&&SUBJ[k+"11"])k=k+"11";if(SUBJ[k]&&!set.includes(k))set.push(k)};(E.subs||[]).forEach(add);(E.papers||[]).forEach(p=>p.parts.forEach(x=>add(x[0])));if(E.c11)set.slice().forEach(k=>add(k+"11"));if(MODE==="jee"){["phy","chem","math"].forEach(k=>{add(k);add(k+"11")})}return set}
 /* flashcards */
 let flashD=store.get("bph_flash",{}),FL={s:null,deck:[],i:0,flip:false,done:0};
 function flashDeck(s){return fsData(s).flatMap((c,ci)=>c[1].map((r,ri)=>({k:`${s}|${ci}|${ri}`,t:c[0],f:r[0],b:r[1]})))}
@@ -1495,14 +1567,14 @@ const OFFL=[
  ["clat","CLAT",[["Consortium of NLUs (CLAT)","https://consortiumofnlus.ac.in","Registration, sample papers, past papers, counselling"]]],
  ["all","Useful for everyone",[["National Scholarship Portal","https://scholarships.gov.in","Government scholarships"],["PIB (government news)","https://pib.gov.in","Official news for current affairs"]]]];
 function renderLinks(){const box=document.getElementById("linksBox");if(!box)return;const cur=MODE==="board"?"board":MODE;const order=OFFL.filter(x=>x[0]===cur);
-  box.innerHTML=`<div class="card"><p style="margin:0"><b>Safety tip:</b> official exam sites end in <b>.gov.in</b>, <b>.nic.in</b>, <b>.ac.in</b> or are the organisation's own site (like icai.org). Never pay fees or share passwords on any other site, and ignore "direct link" messages on WhatsApp.</p></div>`+order.map(([k,t,list])=>`<div class="card"><h2>${t}</h2><ul class="reslist">${list.map(([n,u,d])=>`<li><span><b>${n}</b><br><small class="note">${d} · ${u.replace(/^https:\/\/(www\.)?/,"")}</small></span><a class="btn ghost small" href="${u}" target="_blank" rel="noopener">Open</a></li>`).join("")}</ul></div>`).join("")}
+  box.innerHTML=`<div class="card"><p style="margin:0"><b>Safety tip:</b> official exam sites end in <b>.gov.in</b>, <b>.nic.in</b>, <b>.ac.in</b> or are the organisation's own site (like icai.org). Never pay fees or share passwords on any other site, and ignore "direct link" messages on WhatsApp.</p></div>`+order.map(([k,t,list])=>`<div class="card"><h2>${k==="board"?"CBSE "+CLSNAME()+(CLS==="9"||CLS==="11"?"":" Board"):t}</h2><ul class="reslist">${list.map(([n,u,d])=>`<li><span><b>${n}</b><br><small class="note">${d} · ${u.replace(/^https:\/\/(www\.)?/,"")}</small></span><a class="btn ghost small" href="${u}" target="_blank" rel="noopener">Open</a></li>`).join("")}</ul></div>`).join("")}
 
 /* ---------- print / save as PDF (with fallback for phones and in-app viewers) ---------- */
 let DLNS=null;try{if(window.claude&&window.claude.use)window.claude.use("downloads").then(x=>{DLNS=x}).catch(()=>{})}catch(e){}
 function downloadPrintable(el){const sec=(el&&el.nodeType===1)?el:document.querySelector(".sec.on");if(!sec)return false;const c=sec.cloneNode(true);c.querySelectorAll("button,input,select,textarea,.pills,[hidden],.mkpal").forEach(e=>e.remove());
-  const title=((sec.querySelector("h1")||{}).textContent||"Class 12 Study Hub").trim();
+  const title=((sec.querySelector("h1")||{}).textContent||"Class 9–12 Study Hub").trim();
   const css="body{font:15px/1.6 system-ui,-apple-system,Arial,sans-serif;color:#111;background:#fff;max-width:820px;margin:20px auto;padding:0 16px}h1{font-size:24px;margin:0 0 6px}h2{font-size:19px;margin:16px 0 6px}h3{font-size:16px;color:#1d4ed8;margin:12px 0 4px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#555}.ncard,.card,.q{border:1px solid #bbb;border-radius:10px;padding:12px 16px;margin:12px 0;break-inside:avoid-page}.ncols{column-width:300px;column-gap:24px}.nsec{break-inside:avoid}li{margin:4px 0}.tag{font-size:11px;border:1px solid #999;border-radius:6px;padding:1px 6px;margin-right:4px;display:inline-block}.opt{border:1px solid #ddd;border-radius:6px;padding:4px 8px;margin:4px 0}.opt.right{border-color:#2e8b57;background:#eef8f1}.opt.wrong{border-color:#c0392b;background:#fdecea}.ans{margin-top:6px}.note{color:#555;font-size:13px}.mth{line-height:inherit}.mfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;text-align:center;margin:2px .18em;font-size:.95em;line-height:1.2;white-space:nowrap}.mnu{padding:0 .25em .12em;border-bottom:1.6px solid currentColor;align-self:stretch}.mde{padding:.12em .25em 0}.mfr .mfr{font-size:.92em}.msl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.mrt{white-space:nowrap}.mrd{border-top:1.6px solid currentColor;padding:.05em .12em 0;margin-left:1px}sup.mx,sub.mx{font-size:.75em;line-height:0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left}svg{display:none}@media print{body{margin:0}}";
-  const html='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title.replace(/</g,"&lt;")+'</title><style>'+css+'</style></head><body>'+c.innerHTML+'<p class="note">Class 12 Study Hub · printed '+new Date().toLocaleDateString("en-IN")+'</p><script>addEventListener("load",function(){setTimeout(function(){try{print()}catch(e){}},600)})<\/script></body></html>';
+  const html='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title.replace(/</g,"&lt;")+'</title><style>'+css+'</style></head><body>'+c.innerHTML+'<p class="note">Class 9–12 Study Hub · printed '+new Date().toLocaleDateString("en-IN")+'</p><script>addEventListener("load",function(){setTimeout(function(){try{print()}catch(e){}},600)})<\/script></body></html>';
   const fname=title.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")+".html";
   if(DLNS){DLNS.save({filename:fname,data:html}).then(()=>alertBox("Printable copy saved. Open it in Chrome — the print screen opens by itself. Choose 'Save as PDF'.")).catch(()=>alertBox("The download was cancelled."));return "ns"}
   try{const url=URL.createObjectURL(new Blob([html],{type:"text/html"})),a=document.createElement("a");a.href=url;a.download=title.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")+".html";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);return true}catch(e){return false}}
@@ -1596,7 +1668,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(d.bkok&&BKPEND){const n=restoreData(BKPEND);BKPEND=null;if(n){alertBox("Progress restored ("+n+" items).");setTimeout(()=>window.__softReload(),600)}else alertBox("Nothing could be restored from that file.")}
   if(d.bkno){BKPEND=null;const bx=document.getElementById("bkConfirm");if(bx){bx.hidden=true;bx.innerHTML=""}}
   if(d.bkundo){const u=undoSnap();if(!u){alertBox("There is no restore to undo.");return}Object.keys(allData()).forEach(k=>{if(!(k in u.data)){delete window.__MEM[k];try{localStorage.removeItem(k)}catch(e){}}});const n=restoreData(u.data,true);try{localStorage.removeItem("bphbak_prerestore")}catch(e){}delete window.__MEM.__prerestore;alertBox(n?"Restore undone.":"Nothing to undo.");setTimeout(()=>window.__softReload(),600)}
-  if(d.bkfile){const data=JSON.stringify({app:"Class 12 Study Hub",saved:new Date().toISOString(),data:allData()});saveFile("study-hub-backup-"+dateKey(new Date())+".json",data,"application/json").then(ok=>alertBox(ok?"Backup file saved. Keep it in Drive or send it to yourself on WhatsApp.":"Couldn't save the file here. Use the backup code on the My stats page instead."))}
+  if(d.bkfile){const data=JSON.stringify({app:"Class 9–12 Study Hub",saved:new Date().toISOString(),data:allData()});saveFile("study-hub-backup-"+dateKey(new Date())+".json",data,"application/json").then(ok=>alertBox(ok?"Backup file saved. Keep it in Drive or send it to yourself on WhatsApp.":"Couldn't save the file here. Use the backup code on the My stats page instead."))}
 });
 document.addEventListener("change",e=>{const d=e.target.dataset;
   if(d.p2){if(e.target.checked)plan2done[d.p2]=1;else delete plan2done[d.p2];store.set("bph_plan2done",plan2done);markActive();renderMyPlan()}
@@ -1635,11 +1707,11 @@ function funSubs(){return modeSubjects().filter(k=>SUBJ[k])}
 function funTerms(s){const out=[];fsData(s).forEach(c=>c[1].forEach(r=>{const w=String(r[0]).replace(/<[^>]+>/g,"").trim();if(/^[A-Za-z]{5,12}$/.test(w))out.push([w.toUpperCase(),String(r[1]).replace(/<[^>]+>/g,"")])}));ALLCH(s).forEach(c=>c.split(/[\s:,()–-]+/).forEach(w=>{if(/^[A-Za-z]{7,12}$/.test(w)&&!/^(Chapter|Between|Through|Contemporary|Challenges)$/i.test(w))out.push([w.toUpperCase(),"A word from the chapter \""+c+"\""])}));const seen=new Set();return out.filter(x=>!seen.has(x[0])&&seen.add(x[0]))}
 const TEASERS=[["A number is doubled and then increased by 7 to give 31. What is the number?","12"],["What comes next: 2, 6, 12, 20, 30, ?","42 (differences 4, 6, 8, 10, 12)"],["How many times do the hands of a clock overlap in 12 hours?","11 times"],["If 5 machines make 5 parts in 5 minutes, how long do 100 machines take to make 100 parts?","5 minutes"],["A bat and a ball cost ₹110. The bat costs ₹100 more than the ball. What does the ball cost?","₹5 (not ₹10)"],["Which is heavier: a kilogram of iron or a kilogram of cotton?","Neither — both are 1 kg"],["I have keys but open no locks, space but no room. What am I?","A keyboard"],["What is half of 2 + 2?","3 (half of 2 is 1, plus 2)"],["A snail climbs 3 m up a 10 m wall each day and slides 2 m each night. On which day does it reach the top?","Day 8"],["Find the odd one out: 3, 5, 7, 9, 11","9 (the others are prime)"],["Which element's symbol is K?","Potassium (Latin: Kalium)"],["How many squares are on a chess board (all sizes)?","204"],["What gas do plants give out in photosynthesis?","Oxygen"],["If yesterday was Monday, what is the day after tomorrow?","Thursday"],["Rearrange the letters of 'LISTEN' to make another word.","SILENT"],["What is the next prime after 89?","97"],["A train 100 m long crosses a pole in 5 s. What is its speed in km/h?","72 km/h"],["How many zeros are at the end of 25! (25 factorial)?","6"]];
 function renderFun(){const box=document.getElementById("funBox");if(!box)return;const subs=funSubs();if(!FZ.s||!subs.includes(FZ.s))FZ.s=subs[0];const s=FZ.s;
-  const games=[["speed","⚡ Speed round","60 seconds. True or false? Answer as many as you can."],["match","🧩 Match the pairs","Match each term with its formula or meaning, as fast as you can."],["scramble","🔤 Word scramble","Unscramble the key word from this subject."],["teaser","🧠 Brain teasers","Puzzles and riddles to warm up your brain."]];
+  const games=[["battle","⚔️ Quiz battle vs Robo","10 questions, 15 seconds each. Beat Robo to win!"],["speed","⚡ Speed round","60 seconds. True or false? Answer as many as you can."],["match","🧩 Match the pairs","Match each term with its formula or meaning, as fast as you can."],["scramble","🔤 Word scramble","Unscramble the key word from this subject."],["teaser","🧠 Brain teasers","Puzzles and riddles to warm up your brain."]];
   let h=`<div class="card"><div class="pills">${subs.map(k=>`<button class="pill ${k===s?"on":""}" style="--c:${C(k)}" data-fzs="${k}">${SUBJ[k].name}</button>`).join("")}</div><p class="note">Short games (2–5 minutes) for a fun break that still helps you revise. Best scores are saved.</p></div>`;
   if(!FZ.g){h+=`<div class="quick">${games.map(([id,n,d])=>`<button class="qt2" data-fzg="${id}"><b>${n}</b><span>${d}${funBest[s+"|"+id]!=null?` · Best: ${funBest[s+"|"+id]}${id==="match"?" s":""}`:""}</span></button>`).join("")}</div>`;box.innerHTML=h;return}
   h+=`<div class="card fz"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${games.find(g=>g[0]===FZ.g)[1]}</h2><button class="btn ghost small" data-fzg="">All games</button></div><div id="fzPlay"></div></div>`;box.innerHTML=h;funPlay()}
-function funPlay(){const el=document.getElementById("fzPlay");if(!el)return;const s=FZ.s,G=FZ.g,key=s+"|"+G;
+function funPlay(){const el=document.getElementById("fzPlay");if(!el)return;const s=FZ.s,G=FZ.g,key=s+"|"+G;if(G==="battle"){battlePlay(el);return}
   if(G==="speed"){if(!FZ.st){el.innerHTML=`<p>Read each statement and tap True or False. Right +1, wrong 0. 60 seconds.</p><button class="btn" data-fzstart="1">Start</button>`;return}
     const st=FZ.st;if(st.done){const best=funBest[key]||0;if(st.score>best){funBest[key]=st.score;store.set("bph_funbest",funBest)}el.innerHTML=`<div class="fzbig">${st.score}</div><p style="text-align:center">correct out of ${st.n} · best ${Math.max(best,st.score)}</p><div class="row" style="justify-content:center"><button class="btn" data-fzstart="1">Play again</button></div>`;return}
     const q=st.q[st.i];el.innerHTML=`<div class="row" style="justify-content:space-between"><b>Score ${st.score}</b><span class="tag">⏱ <span id="fzT">${st.left}</span>s</span></div><div class="qt" style="margin:12px 0">${q.q}</div><div class="fzclaim">Answer: <b>${q.o[q.show]}</b></div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-fztf="1">True ✓</button><button class="btn ghost" data-fztf="0">False ✗</button></div>${st.fb?`<p class="note" style="text-align:center">${st.fb}</p>`:""}`;return}
@@ -1650,6 +1722,380 @@ function funPlay(){const el=document.getElementById("fzPlay");if(!el)return;cons
     const w=FZ.w;el.innerHTML=`<div class="fzword">${w.sc.split("").map(c=>`<span>${c}</span>`).join("")}</div><div class="row" style="justify-content:center"><label for="fzIn" class="sr">Your answer</label><input id="fzIn" autocomplete="off" placeholder="Type the word" style="max-width:220px;text-transform:uppercase"><button class="btn small" data-fzcheck="1">Check</button></div>${w.hint?`<p class="note" style="text-align:center">Hint: ${w.t[1]}</p>`:`<div class="row" style="justify-content:center"><button class="btn ghost small" data-fzhint="1">Hint</button><button class="btn ghost small" data-fzskip="1">Show answer</button></div>`}${w.res?`<p style="text-align:center"><b>${w.res}</b></p><div class="row" style="justify-content:center"><button class="btn small" data-fzagain="1">Next word</button></div>`:""}`;return}
   if(G==="teaser"){const t=FZ.tz==null?(FZ.tz=Math.floor(Math.random()*TEASERS.length)):FZ.tz,x=TEASERS[t];el.innerHTML=`<div class="qt" style="margin:8px 0 14px">${x[0]}</div>${FZ.tzshow?`<div class="ans"><b>Answer:</b> ${x[1]}</div>`:`<button class="btn ghost small" data-fztz="1">Show answer</button>`}<div class="row" style="margin-top:12px"><button class="btn small" data-fzagain="1">Next puzzle</button></div>`}}
 function speedStart(){const qs=mockPick(FZ.s,40,null,{}).filter(q=>q.o&&q.o.length);if(!qs.length){alertBox("No questions for this subject yet.");return}FZ.st={q:qs.map(q=>Object.assign({},q,{show:Math.random()<.5?q.a:(q.a+1+Math.floor(Math.random()*(q.o.length-1)))%q.o.length})),i:0,score:0,n:0,left:60,done:false,fb:""};clearInterval(FZ.iv);FZ.iv=setInterval(()=>{if(!FZ.st||FZ.st.done){clearInterval(FZ.iv);return}FZ.st.left--;const t=document.getElementById("fzT");if(t)t.textContent=FZ.st.left;if(FZ.st.left<=0){FZ.st.done=true;clearInterval(FZ.iv);markActive();funPlay()}},1000);funPlay()}
+
+
+/* ---------- CLASS 10: JEE/NEET foundation and Olympiad-level challenge ---------- */
+function renderFound(){const box=document.getElementById("foundBox");if(!box)return;const ks=["m10","sc10"].filter(k=>KEYS.includes(k)&&SUBJ[k]);if(CLS!=="10"||!ks.length){box.hidden=true;box.innerHTML="";return}box.hidden=false;
+  box.innerHTML=`<div class="card found"><div class="today-h"><h2>🚀 Foundation challenge</h2><span class="note">JEE · NEET · Olympiad level</span></div><p class="note" style="margin-top:0">Hard questions from your Class 10 chapters, mixed with fresh numericals. 15 questions, timed. A good way to build the base for JEE and NEET.</p><div class="row">${ks.map(k=>`<button class="btn ${k==="m10"?"":"ghost"}" data-found="${k}">${SUBJ[k].name} challenge</button>`).join("")}</div>${ks.map(k=>{const r=(typeof hist!=="undefined"?hist:[]).filter(h=>h.k===`found:${k}`&&h.max);if(!r.length)return "";const b=Math.max(...r.map(h=>Math.round(h.got*100/h.max)));return `<p class="note" style="margin:6px 0 0">${SUBJ[k].name} best: <b>${b}%</b> in ${r.length} attempt${r.length>1?"s":""}</p>`}).join("")}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.dataset.found)return;const k=b.dataset.found;if(!SUBJ[k]||!CHAP[k])return;const chs=CHAP[k].map((_,i)=>i).filter(i=>hasQ(k,i));startExam(Object.assign(customSpec(k,chs,"3","mcq","15"),{title:`${SUBJ[k].name}: foundation challenge`,key:`found:${k}`}),"home")});
+/* ---------- CLASS 9: XP, levels, daily missions, quiz battle ---------- */
+let XP9=store.get("bph_xp9",null);if(!XP9||typeof XP9!=="object"||typeof XP9.t!=="number")XP9={t:0,d:{},once:{}};XP9.d=XP9.d||{};XP9.once=XP9.once||{};
+const LV9=[[0,"Curious Cub","🐣"],[100,"Smart Sparrow","🐦"],[250,"Clever Fox","🦊"],[500,"Brainy Owl","🦉"],[900,"Rocket Rider","🚀"],[1400,"Science Ninja","🥷"],[2000,"Maths Magician","🪄"],[2800,"History Hero","🛡️"],[3800,"Galaxy Genius","🌌"],[5000,"Legend","👑"]];
+function lv9(x){let i=0;LV9.forEach((l,k)=>{if(x>=l[0])i=k});const c=LV9[i],n=LV9[i+1];return {i,name:c[1],ic:c[2],to:n?n[0]:null,next:n?n[2]+" "+n[1]:null,pct:n?Math.round((x-c[0])*100/(n[0]-c[0])):100}}
+function xpDay(){const k=todayKey();if(!XP9.d[k])XP9.d[k]={q:0,ok:0,story:0,game:0,xp:0};return XP9.d[k]}
+const MISS9=[["story","Read 1 chapter story 🎬",t=>t.story>=1,20,"Any chapter → Story tab"],["q","Answer 10 questions ✍️",t=>t.q>=10,30,"Quiz, question bank, tests or battle"],["game","Play 1 game 🎮",t=>t.game>=1,20,"Masti zone or Quiz battle"]];
+function xpSave(){const ks=Object.keys(XP9.d).sort();while(ks.length>40)delete XP9.d[ks.shift()];const os=Object.keys(XP9.once);if(os.length>400)os.slice(0,os.length-400).forEach(k=>delete XP9.once[k]);store.set("bph_xp9",XP9)}
+function xpAdd(n,kind){if(CLS!=="9"||!n)return;const before=lv9(XP9.t).i,t=xpDay();XP9.t+=n;t.xp+=n;if(kind&&t[kind]!==undefined)t[kind]++;
+  let bonus=0;const k=todayKey();MISS9.forEach(([id,,f,b])=>{const key=k+"|mission|"+id;if(f(t)&&!XP9.once[key]){XP9.once[key]=1;bonus+=b}});if(bonus){XP9.t+=bonus;t.xp+=bonus}
+  xpSave();xpToast(n+bonus);const L=lv9(XP9.t);
+  if(L.i>before)setTimeout(()=>{try{alertBox("Level up! Ab tum ho "+L.ic+" "+L.name+" 🎉")}catch(e){}},500);else if(bonus)setTimeout(()=>{try{alertBox("Mission complete! +"+bonus+" bonus XP 🎉")}catch(e){}},500);
+  try{renderMasti()}catch(e){}}
+function xpOnce(key,n){if(CLS!=="9")return;const k=todayKey()+"|"+key;if(XP9.once[k])return;XP9.once[k]=1;xpAdd(n,key.split("|")[0])}
+function xpQ(ok){if(CLS!=="9")return;const t=xpDay();t.q++;if(ok)t.ok++;xpAdd(ok?10:2,"")}
+function xpToast(n){if(!n)return;try{const el=document.createElement("div");el.className="xptoast";el.setAttribute("aria-hidden","true");el.textContent="+"+n+" XP";el.style.bottom=(90+document.querySelectorAll(".xptoast").length*44)+"px";document.body.appendChild(el);setTimeout(()=>el.remove(),RMOT()?900:1400)}catch(e){}}
+function fun9All(){const out={facts:[],jokes:[]};KEYS.forEach(k=>{const X=window.XSUB&&XSUB[k];(X&&X.fun||[]).forEach(f=>{(f.facts||[]).forEach(x=>out.facts.push(x));if(f.joke)out.jokes.push(f.joke)})});return out}
+/* ---------- Journal Entry Lab: run a small shop for three months, pass every entry, watch the ledger and trial balance ---------- */
+const JL_AC={cash:["Cash","asset"],bank:["Bank","asset"],capital:["Capital","capital"],purchases:["Purchases","expense"],sales:["Sales","revenue"],furniture:["Furniture","asset"],rent:["Rent","expense"],salary:["Salaries","expense"],commrec:["Commission received","revenue"],ravi:["Ravi (supplier)","liability"],mohan:["Mohan (customer)","asset"],purret:["Purchases returns","purret"],salret:["Sales returns","salret"],drawings:["Drawings","drawings"],loan:["Loan from SBI","liability"],computer:["Computer","asset"],intpaid:["Interest on loan","expense"],elec:["Electricity","expense"],intrec:["Interest received","revenue"]};
+const JL_M=[
+ {n:"Opening the shop",t:[["Started the shop by bringing in cash",50000,"cash","inc","capital","inc","cash brought in as capital"],["Deposited cash into the bank",20000,"bank","inc","cash","dec","cash deposited into bank"],["Bought goods for cash",10000,"purchases","inc","cash","dec","goods bought for cash"],["Bought furniture and paid by cheque",8000,"furniture","inc","bank","dec","furniture bought by cheque"],["Sold goods for cash",6000,"cash","inc","sales","inc","goods sold for cash"],["Paid the shop rent in cash",2000,"rent","inc","cash","dec","rent paid in cash"],["Paid salary by cheque",3000,"salary","inc","bank","dec","salary paid by cheque"],["Received commission in cash",500,"cash","inc","commrec","inc","commission received in cash"]]},
+ {n:"Buying and selling on credit",t:[["Bought goods on credit from Ravi",12000,"purchases","inc","ravi","inc","goods bought on credit from Ravi"],["Sold goods on credit to Mohan",9000,"mohan","inc","sales","inc","goods sold on credit to Mohan"],["Returned damaged goods to Ravi",1000,"ravi","dec","purret","inc","goods returned to Ravi"],["Mohan returned some goods",500,"salret","inc","mohan","dec","goods returned by Mohan"],["Paid Ravi by cheque",5000,"ravi","dec","bank","dec","cheque paid to Ravi"],["Received cash from Mohan",4000,"cash","inc","mohan","dec","cash received from Mohan"],["Withdrew cash for personal use",1500,"drawings","inc","cash","dec","cash withdrawn for personal use"],["Took goods from the shop for personal use",700,"drawings","inc","purchases","dec","goods taken for personal use"]]},
+ {n:"Growing bigger",t:[["Took a loan from SBI, received in the bank",30000,"bank","inc","loan","inc","loan taken from SBI"],["Bought a computer and paid by cheque",25000,"computer","inc","bank","dec","computer bought by cheque"],["Paid interest on the loan by cheque",600,"intpaid","inc","bank","dec","interest on loan paid by cheque"],["Sold old furniture for cash at its book value",2000,"cash","inc","furniture","dec","old furniture sold at book value"],["Paid the electricity bill in cash",900,"elec","inc","cash","dec","electricity bill paid in cash"],["Withdrew cash from the bank for office use",2000,"cash","inc","bank","dec","cash withdrawn from bank for office use"],["Bank credited interest to the account",300,"bank","inc","intrec","inc","interest credited by the bank"],["Repaid part of the SBI loan by cheque",5000,"loan","dec","bank","dec","part of SBI loan repaid by cheque"]]}];
+const JL_TW={asset:"an asset",liability:"a liability",capital:"the owner's capital",expense:"an expense",revenue:"an income",drawings:"drawings (the owner taking money or goods out)",purret:"goods sent back to a supplier, which reduce purchases",salret:"goods sent back by a customer, which reduce sales"};
+function jlSide(k,dir){const t=JL_AC[k][1],up=dir==="inc";return ["asset","expense","drawings","salret"].includes(t)?(up?"dr":"cr"):(up?"cr":"dr")}
+function jlHint(k,dir){const t=JL_AC[k][1],up=dir==="inc";return {asset:up?"an asset that comes in or goes up":"an asset that goes out or goes down",liability:up?"someone the shop now owes more to (a liability that goes up)":"a liability that goes down",capital:"the owner's investment",expense:up?"an expense that goes up":"an expense that goes down",revenue:"an income that goes up",drawings:"the owner taking something out for personal use",purret:"goods sent back to a supplier",salret:"goods sent back by a customer"}[t]}
+function jlWhy(k,dir){const s=jlSide(k,dir);return `<b>${JL_AC[k][0]}</b> is ${JL_TW[JL_AC[k][1]]}. It ${dir==="inc"?"goes up":"goes down"}, so it is <b>${s==="dr"?"debited":"credited"}</b>.`}
+const jlINR=n=>"₹"+Math.abs(n).toLocaleString("en-IN");
+let jlData=store.get("bph_jlab",{s:{}});if(!jlData||typeof jlData!=="object"||!jlData.s)jlData={s:{}};
+let JL={m:null,i:0,side:"dr",wr:[],miss:0,rev:false,last:[],focus:false};
+function jlStars(n){const v=jlData.s[n]||0;return `<span class="jlstars" aria-label="${v} of 3 stars">${"★".repeat(v)}<span class="jloff">${"★".repeat(3-v)}</span></span>`}
+function jlOpen(n){return n===0||(jlData.s[n-1]||0)>0}
+function jlLedger(m,upto){const bal={},order=[];const post=(k,a)=>{if(!(k in bal)){bal[k]=0;order.push(k)}bal[k]+=a};
+  JL_M.forEach((M,mi)=>{if(mi>m)return;M.t.forEach((t,ti)=>{if(mi===m&&ti>=upto)return;post(t[2],t[1]);post(t[4],-t[1])})});return {bal,order}}
+function jlStart(n){JL={m:n,i:0,side:"dr",wr:[],miss:0,rev:false,last:[],focus:true}}
+function renderJlab(){const box=document.getElementById("jlabBox");if(!box)return;
+  const tot=JL_M.reduce((a,_,n)=>a+(jlData.s[n]||0),0),next=JL_M.findIndex((_,n)=>!jlData.s[n]);
+  const pills=`<div class="card jlmonths"><div class="today-h"><h2>Your shop</h2><span class="note" style="margin:0">${tot} of ${JL_M.length*3} stars</span></div><div class="jlmrow">${JL_M.map((M,n)=>`<button class="jlm ${JL.m===n?"on":""}" data-jlm="${n}" ${jlOpen(n)?"":"disabled"} aria-pressed="${JL.m===n}"><b>Month ${n+1}</b><small>${M.n}</small>${jlOpen(n)?jlStars(n):`<small class="jllock">Finish month ${n} to unlock</small>`}</button>`).join("")}</div></div>`;
+  const rules=`<div class="card"><h2>The rules you need</h2><p class="note">Every transaction changes at least two accounts. Ask two questions: <b>which account goes up or down?</b> and <b>what kind of account is it?</b></p><div class="jlrules" role="table" aria-label="Rules of debit and credit"><div role="row" class="jlrh"><span role="columnheader">Kind of account</span><span role="columnheader">Goes up</span><span role="columnheader">Goes down</span></div>${[["Assets (cash, bank, furniture, debtors)","Debit","Credit"],["Expenses and losses (purchases, rent)","Debit","Credit"],["Drawings","Debit","Credit"],["Liabilities (creditors, loans)","Credit","Debit"],["Capital","Credit","Debit"],["Incomes and gains (sales, commission)","Credit","Debit"]].map(r=>`<div role="row"><span role="cell">${r[0]}</span><span role="cell">${r[1]}</span><span role="cell">${r[2]}</span></div>`).join("")}</div><p class="note" style="margin-top:8px">These are the modern rules based on the accounting equation, as in your NCERT book.</p></div>`;
+  if(JL.m==null){const st=next<0?0:next;
+    box.innerHTML=`<div class="card jlintro"><h2>Be the accountant of your own shop</h2><p>You have just opened a small general store. Over three months, 24 real-life transactions will come up. For each one, pick the account to <b>debit</b> and the account to <b>credit</b>. Get it right and the entry goes into your books; your ledger and trial balance update as you go.</p><ul><li>No mistakes in a month: 3 stars. Up to 2 mistakes: 2 stars. More: 1 star.</li><li>Finish a month to unlock the next. Your balances carry forward.</li><li>Wrong pick? You get a hint. A second wrong pick shows the answer with the reason.</li></ul><div class="row"><button class="btn" data-jlm="${st}">${next<0?"Play again from month 1":next===0?"Open the shop":`Continue with month ${st+1}`}</button></div></div>${pills}${rules}`;
+    jlBind(box);return}
+  const M=JL_M[JL.m],T=M.t,done=JL.i>=T.length;
+  const used=[...new Set(T.flatMap(t=>[t[2],t[4]]).concat(["cash","bank","capital","purchases","sales"]))].filter(k=>JL_AC[k]);
+  const L=jlLedger(JL.m,JL.i);let dr=0,cr=0;L.order.forEach(k=>{const v=L.bal[k];if(v>0)dr+=v;else cr-=v});
+  const ledger=`<div class="card"><h2>Your ledger balances</h2><p class="note" style="margin-top:0">${JL.m>0?`Balances from month ${JL.m} carried forward, plus `:""}${JL.i} of ${T.length} entries passed this month.</p>${L.order.length?`<div class="jltb" role="table" aria-label="Trial balance"><div role="row" class="jlrh"><span role="columnheader">Account</span><span role="columnheader">Debit</span><span role="columnheader">Credit</span></div>${L.order.filter(k=>L.bal[k]!==0).map(k=>{const v=L.bal[k];return `<div role="row" class="${JL.last.includes(k)?"jlnew":""}"><span role="cell">${JL_AC[k][0]}</span><span role="cell">${v>0?jlINR(v):""}</span><span role="cell">${v<0?jlINR(v):""}</span></div>`}).join("")}<div role="row" class="jltot"><span role="cell">Total</span><span role="cell">${jlINR(dr)}</span><span role="cell">${jlINR(cr)}</span></div></div><p class="note jlagree" style="margin-top:8px">${dr===cr?"✓ Debit total equals credit total: your trial balance agrees.":"Totals differ."}</p>`:`<p class="note">Your books are empty. Pass the first entry to open your accounts.</p>`}</div>`;
+  if(done){const v=jlData.s[JL.m]||0,nx=JL.m+1<JL_M.length?JL.m+1:null,cash=L.bal.cash||0,bank=L.bal.bank||0;
+    box.innerHTML=`${pills}<div class="card jlend"><h2>Month ${JL.m+1} done!</h2><p class="jlbig" role="img" aria-label="${JL.stars} of 3 stars">${"★".repeat(JL.stars)}<span class="jloff">${"★".repeat(3-JL.stars)}</span></p><p>${JL.miss===0?"Perfect books, not a single mistake.":`You made ${JL.miss} mistake${JL.miss>1?"s":""} this month.`} Your trial balance agrees at ${jlINR(dr)} on both sides.${v>JL.stars?` Your best for this month is still ${v} stars.`:""}</p><p class="note">Cash in hand: ${jlINR(cash)}${cash<0?" (credit)":""} · Bank balance: ${jlINR(bank)}${bank<0?" (overdraft)":""}</p><div class="row">${nx!=null?`<button class="btn jlfocus" data-jlm="${nx}">Start month ${nx+1}</button>`:`<span class="note" style="margin:0">You finished all three months. Try for 9 stars!</span>`}<button class="btn ghost" data-jlm="${JL.m}">Replay month ${JL.m+1}</button><button class="btn ghost" data-jlhome="1">All months</button></div></div>${ledger}`;
+    jlBind(box);return}
+  const t=T[JL.i],want=JL.side==="cr"?t[4]:t[2],wdir=JL.side==="cr"?t[5]:t[3];
+  let fb="";
+  if(JL.side!=="ok"&&JL.wr.length===1)fb=`<div class="jlfb bad">Not quite. Hint: the ${JL.side==="dr"?"debit":"credit"} goes to ${jlHint(want,wdir)}.</div>`;
+  if(JL.side!=="ok"&&JL.rev)fb=`<div class="jlfb bad">The answer is <b>${JL_AC[want][0]}</b>. ${jlWhy(want,wdir)}</div>`;
+  const chips=JL.side==="ok"?"":`<div class="jlchips" role="group" aria-label="Accounts">${used.map(k=>{const isW=JL.wr.includes(k),isR=JL.rev&&k===want,isDr=JL.side==="cr"&&k===t[2];return `<button class="jla ${isW?"bad":""} ${isR?"rev":""} ${isDr?"was":""}" data-jla="${k}" ${isW?'aria-disabled="true"':""}>${JL_AC[k][0]}${isDr?" (Dr)":""}</button>`}).join("")}</div>`;
+  const amt=t[1].toLocaleString("en-IN");
+  const entry=`<div class="jlje" aria-label="Journal entry"><div class="jlje-h"><span>Particulars</span><span>Debit ₹</span><span>Credit ₹</span></div><div><span>${JL_AC[t[2]][0]} A/c <i>Dr</i></span><span>${amt}</span><span></span></div><div><span class="jlto">To ${JL_AC[t[4]][0]} A/c</span><span></span><span>${amt}</span></div><div class="jlnar"><span>(Being ${t[6]})</span></div></div>`;
+  const step=JL.side==="dr"?`<p class="jlq"><span class="jlstep">Step 1 of 2</span> Which account is <b>debited</b>?</p>`:JL.side==="cr"?`<p class="jlq"><span class="jlstep">Step 2 of 2</span> Debit: <b>${JL_AC[t[2]][0]}</b> ✓. Now, which account is <b>credited</b>?</p>`:`<div class="jlok"><b>Correct entry</b>${entry}<div class="jlwhy"><div>${jlWhy(t[2],t[3])}</div><div>${jlWhy(t[4],t[5])}</div></div><div class="row"><button class="btn jlfocus" data-jlnext="1">${JL.i+1<T.length?"Post to ledger and next":"Post to ledger and finish the month"}</button></div></div>`;
+  box.innerHTML=`${pills}<div class="card jlplay"><div class="jlhead"><span>Month ${JL.m+1} · Transaction ${JL.i+1} of ${T.length}</span><span>Mistakes: ${JL.miss}</span></div><div class="bar" style="margin:6px 0 12px"><i style="width:${Math.round(JL.i*100/T.length)}%"></i></div><div class="jltx"><span>${t[0]}</span><b class="jlamt">₹${amt}</b></div>${step}${chips}<div aria-live="polite">${fb}</div></div>${ledger}${rules}`;
+  jlBind(box)}
+function jlBind(box){if(JL.focus){JL.focus=false;const f=box.querySelector(".jlfocus")||box.querySelector(".jla.rev")||box.querySelector(".jla:not(.bad):not(.was)");if(f)try{f.focus({preventScroll:false})}catch(e){}}
+  box.onclick=e=>{const b=e.target.closest("button");if(!b||!box.contains(b)||b.disabled)return;
+    if(b.dataset.jlhome){JL.m=null;renderJlab();return}
+    if(b.dataset.jlm!=null){const n=+b.dataset.jlm;if(!jlOpen(n))return;jlStart(n);renderJlab();try{box.querySelector(".jlplay").scrollIntoView({block:"nearest"})}catch(e){}return}
+    if(b.dataset.jlnext){const T=JL_M[JL.m].t,t=T[JL.i];JL.last=[t[2],t[4]];JL.i++;JL.side="dr";JL.wr=[];JL.rev=false;JL.focus=true;
+      if(JL.i>=T.length){JL.stars=JL.miss===0?3:JL.miss<=2?2:1;if((jlData.s[JL.m]||0)<JL.stars){jlData.s[JL.m]=JL.stars;store.set("bph_jlab",jlData)}}
+      renderJlab();return}
+    if(b.dataset.jla&&JL.m!=null){if(b.getAttribute("aria-disabled")==="true")return;const t=JL_M[JL.m].t[JL.i],want=JL.side==="cr"?t[4]:t[2],k=b.dataset.jla;
+      if(JL.side==="ok")return;
+      if(k===want){JL.side=JL.side==="dr"?"cr":"ok";JL.wr=[];JL.rev=false;JL.focus=true}
+      else if(JL.side==="cr"&&k===t[2]){return}
+      else{if(!JL.rev){JL.miss++;JL.wr.push(k);if(JL.wr.length>=2)JL.rev=true}JL.focus=true}
+      renderJlab()}}}
+/* ================= LEVEL PRACTICE =================
+   Easy, Medium or Hard: 10 questions per level, on a whole chapter or one topic.
+   Every wrong answer adds one more question (up to 10 extra).
+   Question formats: MCQ, assertion–reason, fill in the blank, one-word, numerical, short answer, long answer, case-based. */
+let lvData=store.get("bph_lvl",{});if(!lvData||typeof lvData!=="object"||Array.isArray(lvData))lvData={};
+let LV={s:null,open:null,run:null,focus:null,quit:false};
+const LV_N=10,LV_MAXX=10,LV_NAME=["","Easy","Medium","Hard"];
+const LV_FMT={mcq:"MCQ",ar:"Assertion–Reason",fill:"Fill in the blank",one:"One-word answer",num:"Numerical answer",sa:"Short answer",la:"Long answer",case:"Case-based"};
+const LV_Q={1:{obj:6,short:3,long:1},2:{obj:5,short:3,long:2},3:{obj:4,short:3,long:3}};
+const lvEsc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const lvTxt=t=>String(t==null?"":t).replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();
+const lvNz=t=>lvTxt(t).toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+const lvKey=(s,g,tp,L)=>`${s}|${g}|${tp==null?"c":tp}|${L}`;
+function lvSubjects(){let ks=KEYS.filter(k=>SUBJ[k]&&CHAP[k]&&CHAP[k].length);if(MODE!=="board"){try{const m=modeSubjects().filter(k=>ks.includes(k));if(m.length)ks=m}catch(e){}}return ks}
+
+/* ---------- where the questions come from ---------- */
+function lvGens(s,g){return (window.GENL||[]).filter(x=>x.s===s&&x.ch===g).concat(typeof GEN!=="undefined"?GEN.filter(x=>x.s===s&&x.ch===g&&x.kind==="num"):[])}
+var LVNC={};
+function lvFromNc(s,g,x){const a=String(x.a||""),n=lvTxt(a).length;if(!x.q||!n)return null;const t=n>600?"la":"sa";
+  return {id:"nc~"+x.k,s,ch:g,chn:CHAP[s][g],t,m:t==="la"?5:n>250?3:2,d:n<180?1:n<380?2:3,q:x.q,o:null,a:null,sol:a,nc:true}}
+function lvNcOf(s,g){const k=s+"|"+g+"|"+NCST.book;if(LVNC[k])return LVNC[k];let out=[];
+  try{const c=chNC(s,g);if(c&&s!=="mus"){const it=ncItems(c);out=it.ex.concat(it.iq).map(x=>lvFromNc(s,g,x)).filter(Boolean)}}catch(e){}
+  return LVNC[k]=out}
+function lvNcGet(id){const p=id.slice(3).split("~"),s=p[0],g=+p[1];if(!CHAP[s]||!CHAP[s][g])return undefined;return lvNcOf(s,g).find(x=>x.id===id)}
+/* written questions from the chapter notes: one per notes section, answered by that section's points */
+const LV_NOMATH=new Set(["m9","m10","math11","math","qt","stat","lr"]);
+var LVNT={};
+function lvNoteItems(s,g){const k=s+"|"+g+"|"+NCST.book;if(LVNT[k])return LVNT[k];const out=[];
+  try{const c=LV_NOMATH.has(s)?null:chNC(s,g);if(c&&c.e&&c.e.notes){
+    parseNotes(c.e.notes,NCST.book).filter(x=>!x.old).forEach((x,i)=>{const h=lvTxt(x.h);if(x.pts.length<3||!h||h.length>70||/^(key points|exam tips?|common mistakes|quick revision|remember|summary|in short|important formulas?|formulas?|key terms|keywords?|glossary|mnemonics?|memory tricks?|important dates|dates|timeline|in one line|one-liners?|practice|questions?)$/i.test(h))return;
+      const la=x.pts.length>=4,form=["Explain “%” in detail.","Write a detailed note on “%”.","Describe the main points of “%”."][hashStr(s+"|"+g+"|"+h)%3];
+      out.push({id:`nt~${s}~${g}~${i}`,s,ch:g,chn:CHAP[s][g],t:la?"la":"sa",m:la?5:3,d:la?3:2,q:form.replace("%",h)+` (Chapter: ${CHAP[s][g]})`,o:null,a:null,sol:`A full answer covers these points:<ul>${x.pts.map(pt=>`<li>${pt}</li>`).join("")}</ul>`,nt:true})})}}catch(e){}
+  return LVNT[k]=out}
+function lvNtGet(id){const p=id.slice(3).split("~"),s=p[0],g=+p[1];if(!CHAP[s]||!CHAP[s][g])return undefined;return lvNoteItems(s,g).find(x=>x.id===id)}
+var LVP={};
+function lvPool(s,g){const k=s+"|"+g+"|"+NCST.book;if(LVP[k])return LVP[k];
+  const bank=chBank(s,g).filter(x=>x&&x.q&&(!x.o||(typeof x.a==="number"&&x.o[x.a]!=null)));
+  const seen=new Set(bank.map(x=>lvNz(x.q)));
+  const nc=lvNcOf(s,g).filter(x=>{const z=lvNz(x.q);if(!z||seen.has(z))return false;seen.add(z);return true});
+  return LVP[k]=bank.concat(nc,lvNoteItems(s,g))}
+/* difficulty score: the item's own level, raised for long, case-based and 3-mark answers */
+function lvScore(x){let v=+x.d||2;
+  if(x.t==="la")v+=1;else if(x.t==="case")v+=.8;else if(x.t==="sa"&&x.m>=3)v+=.5;else if(x.t==="ar")v+=.3;else if(x.o&&x.o.some(o=>/\d/.test(lvTxt(o))))v+=.2;
+  if(lvTxt(x.q).length>240)v+=.2;return v}
+const lvLevel=v=>v<1.6?1:v<2.6?2:3;
+const lvFam=x=>x.o?"obj":(x.t==="la"||x.t==="case")?"long":"short";
+function lvGenItem(s,g,L,tp,strict){const gens=lvGens(s,g);if(!gens.length)return null;let best=null;
+  for(let t=0;t<(tp==null?4:12);t++){const G0=gens[Math.floor(Math.random()*gens.length)];let it=null;
+    try{it=GENLIB.make(G0,L,Math.random()<.5?"mcq":"sa")}catch(e){it=null}
+    if(!it||!it.q)continue;it.id="gl~"+s+"~"+g+"~"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);it.chn=CHAP[s][g];
+    if(tp==null||qTopic(s,g,it)===tp)return it;if(!best)best=it}
+  return strict?null:best}
+
+/* ---------- typed answers: fill in the blank, one-word and numerical ---------- */
+const LV_SUP={"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁻":"-","⁺":"+"};
+function lvNums(t){let s=lvTxt(t).replace(/([A-Za-zΩμ°])[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,"$1").replace(/([A-Za-zΩμ°])\s*\^\s*\(?\s*[+\-−]?\d+\s*\)?/g,"$1").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,m=>"^("+m.replace(/./g,c=>LV_SUP[c])+")").replace(/[−–—]/g,"-").replace(/₹|rs\.?\s*/gi,"");
+  s=s.replace(/(\d),(?=(?:\d{2},)*\d{3}(?!\d))/g,"$1");
+  s=s.replace(/(\d*\.?\d+)\s*[x×*]\s*10\s*\^\s*\(?\s*([+-]?\d+)\s*\)?/gi,"$1e$2").replace(/(^|[^\d.])10\s*\^\s*\(?\s*([+-]?\d+)\s*\)?/g,"$11e$2");
+  s=s.replace(/(\d*\.?\d+)\s*\^\s*\(?\s*([+-]?\d+(?:\.\d+)?)\s*\)?/g,(m,a,b)=>String(Math.pow(+a,+b)));
+  s=s.replace(/(\d*\.?\d*)\s*√\s*\(?\s*(\d+(?:\.\d+)?)\s*\)?/g,(m,a,b)=>String((a?+a:1)*Math.sqrt(+b))).replace(/π/g,"3.14159265");
+  const out=[];s.replace(/(-?\d*\.?\d+(?:e[+-]?\d+)?)(?:\s*\/\s*(\d*\.?\d+(?:e[+-]?\d+)?))?/gi,(m,a,b)=>{const v=b?+a/+b:+a;if(isFinite(v))out.push(v);return m});return out}
+const LV_UNITS=new Set("m cm mm km nm kg g mg s sec secs second seconds min mins minute minutes h hr hrs hour hours day days year years yr yrs n j kj w kw kwh pa hz v a c k mol mols l ml d ω ohm ohms rad u ev mev units unit crore crores lakh lakhs times kgm kgms °c °f percent per cent degree degrees cc dm".split(" "));
+/* only simple number shapes are checked as numbers: 12 cm, −4.5, 1.2 × 10⁵ N/m², ₹1,20,000, 3/4, 2√3, (2, −3), 15 : 7 */
+function lvIsNum(a){const t=lvTxt(a).replace(/\s+/g," ").trim();if(!t||t.length>34)return false;
+  if(/^₹ ?\d[\d,]*(\.\d+)?( crores?| lakhs?)?$/i.test(t))return true;
+  if(/^[+\-−]?\d+ ?\/ ?\d+$/.test(t)||/^[+\-−]?\d*(\.\d+)? ?√ ?\d+( ?\/ ?\d+)?$/.test(t)||/^[+\-−]?\d+ ?\/ ?\d* ?√ ?\d+$/.test(t)||/^\d+ ?: ?\d+$/.test(t))return true;
+  if(/^\( ?[+\-−]?\d+(\.\d+)? ?, ?[+\-−]?\d+(\.\d+)?( ?, ?[+\-−]?\d+(\.\d+)?)? ?\)$/.test(t))return true;
+  const m=t.match(/^[+\-−]?\d[\d,]*(\.\d+)?( ?[×x] ?10 ?(\^ ?\(?[+\-−]?\d+\)?|[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))?(.*)$/);if(!m)return false;
+  const u=m[4].trim();if(!u)return true;if(/^(%|°|°c|°f)$/i.test(u))return true;
+  const w=u.toLowerCase().split(/[\s\/·]+/).map(x=>x.replace(/[²³⁻¹⁰-⁹^().°]/g,"")).filter(Boolean);return w.length>0&&w.length<=3&&w.every(x=>LV_UNITS.has(x))}
+/* a typed number is right when it matches the answer to the precision the answer is given in */
+function lvNumMatch(gStr,eStr){const E=lvNums(eStr),G=lvNums(gStr);if(!G.length||G.length!==E.length)return false;const et=lvTxt(eStr);
+  if(/^[+\-−]?\d+ ?\/ ?\d+$/.test(et))return Math.abs(G[0]-E[0])<=1e-9*Math.max(1,Math.abs(E[0]));
+  if(/^10 ?[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/.test(et))return E.every((e,i)=>Math.abs(G[i]-e)<=1e-6*Math.abs(e));
+  if(/√/.test(et)){const dg=((lvTxt(gStr).match(/\.(\d+)/)||["",""])[1]).length;return Math.abs(G[0]-E[0])<=(/√/.test(gStr)?1e-9:dg>=2?.006:0)*Math.max(1,Math.abs(E[0]))}
+  const sci=/[×x]\s*10/.test(et),mant=et.match(/\d[\d,]*(?:\.(\d+))?/)||["",""],k=(mant[1]||"").length;
+  return E.every((e,i)=>{const a=G[i];if(sci){const p=Math.pow(10,Math.floor(Math.log10(Math.abs(e)||1))),me=e/p,ma=a/p;return Math.abs(ma-me)<=Math.max(.5*Math.pow(10,-k),.006*Math.abs(me))+1e-12}
+    if(!k&&Number.isInteger(e))return Number.isInteger(a)?a===e:Math.abs(a-e)<=.05;
+    return Math.abs(a-e)<=Math.max(.5*Math.pow(10,-k),.002*Math.abs(e))+1e-12})}
+function lvNormT(t){return lvTxt(t).normalize("NFKC").toLowerCase().replace(/[‐-―−]/g,"-").replace(/[‘’´`]/g,"'").replace(/^(the|a|an)\s+/,"").replace(/[^\p{L}\p{N}+\-/%°.' ]/gu," ").replace(/\s+/g," ").trim().replace(/\.$/,"")}
+const lvSq=t=>t.replace(/[\s.\-'/]/g,"");
+function lvLev(a,b){if(a===b)return 0;if(!a.length)return b.length;if(!b.length)return a.length;let p=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function lvVariants(ans){const t=lvTxt(ans),out=new Set([t]);const m=t.match(/^(.*?)\s*\(([^)]*)\)\s*(.*)$/);
+  if(m){out.add((m[1]+" "+m[3]).trim());if(m[2].length<=6)out.add(m[2])}
+  t.split(/\s+\/\s+|\s+or\s+/i).forEach(p=>{if(p&&p.length>1)out.add(p)});
+  [...out].forEach(v=>{const q=v.replace(/^(at least|about|nearly|approximately|around|roughly)\s+/i,"");if(q!==v&&q.length>1)out.add(q)});return [...out].map(lvNormT).filter(Boolean)}
+/* small spelling slips are accepted; a different word is not (increases/decreases, fission/fusion, propene/propyne) */
+const lvStem=w=>w.replace(/(es|s)$/,"").replace(/(on|um)$/,"a").replace(/us$/,"i");
+function lvClose(a0,b0){if(/\d/.test(a0+b0))return 99;const a=lvStem(a0),b=lvStem(b0);if(a===b)return .5;
+  const allow=b.length>=12?2:b.length>=6?1:0;if(!allow||a.slice(0,2)!==b.slice(0,2)||a.slice(-1)!==b.slice(-1))return 99;
+  if(/(ane|ene|yne|ide|ate|ite|ol|al|one|ase)$/.test(b)&&a.slice(-3)!==b.slice(-3))return 99;
+  const d=lvLev(a,b);return d<=allow?d:99}
+function lvFuzzy(g,v){const A=g.split(" ").filter(Boolean),B=v.split(" ").filter(Boolean);if(!A.length||A.length!==B.length)return 99;let t=0;
+  for(let i=0;i<A.length;i++){const a=lvSq(A[i]),b=lvSq(B[i]);if(a===b)continue;const d=lvClose(a,b);if(d>=99)return 99;t+=d}return t}
+/* returns {ok, close}; others = the wrong options, which a typed answer must not match */
+function lvCheck(given,ans,others){const g=String(given||"").trim();if(!g)return {ok:false};others=(others||[]).map(lvTxt).filter(Boolean);
+  if(lvIsNum(ans)){if(!lvNumMatch(g,ans))return {ok:false};const G=lvNums(g),gap=t=>{const E=lvNums(t);return E.length===G.length?E.reduce((m,e,i)=>m+Math.abs(G[i]-e)/Math.max(Math.abs(e),1e-300),0):Infinity},ga=gap(ans);
+    return {ok:!others.some(o=>lvIsNum(o)&&lvNumMatch(g,o)&&gap(o)<ga)}}
+  const gn=lvNormT(g),gs=lvSq(gn);if(!gs)return {ok:false};const V=lvVariants(ans),O=others.map(lvNormT).filter(Boolean);
+  if(O.some(o=>lvSq(o)===gs))return {ok:false};
+  for(const v of V){if(gn===v||gs===lvSq(v))return {ok:true}}
+  const parts=t=>t.split(/\s*(?:,|&|\band\b)\s*/).map(lvSq).filter(Boolean).sort().join("|");
+  if(/,|&|\band\b/.test(gn))for(const v of V){if(/,|&|\band\b/.test(v)&&parts(gn)===parts(v))return {ok:true}}
+  let best=99;for(const v of V)best=Math.min(best,lvFuzzy(gn,v));
+  if(best<99&&!O.some(o=>lvFuzzy(gn,o)<=best))return {ok:true,close:true};
+  return {ok:false}}
+/* can this MCQ be asked without options? */
+const LV_BAD=/\b(following|these|those|above|below|statements?|correct|incorrect|true|false|not|except|match|matching|pairs?|order|sequence|options?|which one|all of|none of|both|best|most|least|wrong|always|never|examples?|identify|choose|select|odd one|assertion|reason|given|likely|mainly|generally|usually)\b/i;
+function lvTyped(x){if(!x.o||x.t!=="mcq"||typeof x.a!=="number")return null;const raw=x.o[x.a],ans=lvTxt(raw);
+  if(x.gen)return lvIsNum(raw)&&!x.o.some((o,j)=>j!==x.a&&lvIsNum(o)&&lvNumMatch(lvTxt(o),raw))?{f:"num",ui:"type",stem:String(x.q),ans:raw}:null;
+  if(!ans||ans.length>28||ans.split(" ").length>3||/^(both|all|none|neither|only|either|and|or)\b/i.test(ans)||/\sor\s/i.test(ans))return null;
+  if(!lvIsNum(raw)&&(/\d/.test(ans)||/[_^+=²³√∫∑<>]/.test(ans)))return null;
+  if(/[^\x20-\x7E°²³µ·×⁰-₉−√πΩμ₹]/.test(ans))return null;
+  if(/<(img|svg|table|br)|class="mat|<sup|<sub/i.test(String(x.q)))return null;
+  const q=lvTxt(x.q);if(!q||q.length>260||LV_BAD.test(q))return null;
+  if(ans.length>2&&q.toLowerCase().includes(ans.toLowerCase()))return null;
+  const others=x.o.filter((o,j)=>j!==x.a).map(lvNormT),an=lvNormT(ans);if(others.some(o=>o===an||lvSq(o)===lvSq(an)))return null;
+  const num=lvIsNum(ans);if(num&&x.o.some((o,j)=>j!==x.a&&lvIsNum(o)&&lvNumMatch(lvTxt(o),raw)))return null;
+  if(/\?$/.test(q)){const wh=/^which\b/i.test(q)&&!/^which (is|are|was|were|one|of|statement|pair|option|type|kind)\b/i.test(q)&&/\b(largest|smallest|highest|lowest|biggest|longest|shortest|first|last|only|main|chief|capital|called|known as|named|liquid at room|founded|founder|wrote|written by|author|discovered|invented|unit of|symbol of|formula of|powerhouse|national)\b/i.test(q);
+    if(!wh&&!/^(what|who|whom|where|when|how many|how much|in which year|in what year|name)\b/i.test(q))return null;
+    return {f:num?"num":"one",ui:"type",stem:String(x.q),ans:raw}}
+  const blank=/_{3,}|\.\.\.|…/;
+  if(blank.test(q))return {f:num?"num":"fill",ui:"type",stem:String(x.q).replace(/_{3,}|\.\.\.|…/,"____"),ans:raw};
+  if(/(:|\bis|\bare|\bwas|\bwere|\bcalled|\bknown as|\bnamed|\bof|\bby|\bas|\bin|\bto|\bfrom|=)\s*$/i.test(q))return {f:num?"num":"fill",ui:"type",stem:String(x.q).replace(/\s*[:\-–—]\s*$/,"")+" ____.",ans:raw};
+  return null}
+const lvGenAns=x=>{const m=String(x.sol||"").match(/<b>Answer: (.*)\.<\/b>\s*$/);return m?m[1]:null};
+/* the solution without the "Answer: …" line when the answer is already shown above it */
+const lvSol=it=>it.ui==="type"&&it.x.gen?String(it.x.sol||"").replace(/\s*<b>Answer: .*\.<\/b>\s*$/,""):(it.x.sol||"");
+function lvForm(x,wantTyped){
+  if(x.o){if(x.t==="ar")return {f:"ar",ui:"opt"};if(wantTyped){const t=lvTyped(x);if(t)return t}return {f:x.t==="case"?"case":"mcq",ui:"opt"}}
+  if(x.gen&&x.t==="sa"){const a=lvGenAns(x);if(a&&lvIsNum(a))return {f:"num",ui:"type",stem:x.q,ans:a}}
+  return {f:x.t==="la"?"la":x.t==="case"?"case":"sa",ui:"self"}}
+
+/* ---------- building a set ---------- */
+function lvOrder(arr,seenIds){return shuffle(arr.filter(x=>!seenIds.has(x.id))).concat(shuffle(arr.filter(x=>seenIds.has(x.id))))}
+function lvTake(list,n,used,cnt,quota){const out=[];
+  for(const x of list){if(out.length>=n)break;if(used.has(x.id))continue;const f=lvFam(x);if(cnt[f]<quota[f]){out.push(x);used.add(x.id);cnt[f]++}}
+  for(const x of list){if(out.length>=n)break;if(used.has(x.id))continue;out.push(x);used.add(x.id);cnt[lvFam(x)]++}
+  return out}
+function lvBuild(s,g,tp,L,only){const pool=lvPool(s,g),rec=lvData[lvKey(s,g,tp,L)]||{},seenIds=new Set(rec.seen||[]);
+  const inTp=x=>tp==null||qTopic(s,g,x)===tp,lev=x=>lvLevel(lvScore(x)),used=new Set(),cnt={obj:0,short:0,long:0},quota=LV_Q[L],src={own:0,ch:0,gen:0,near:0};
+  const close=x=>{const v=lvScore(x);return L===1?v:L===3?-v:Math.abs(v-2.1)};
+  const near=a=>a.filter(x=>lev(x)!==L).sort((a,b)=>close(a)-close(b));
+  /* order of sources: this topic at this level, this topic at a nearby level, the rest of the chapter at this level, then nearby levels */
+  const T={own:lvOrder(pool.filter(x=>inTp(x)&&lev(x)===L),seenIds),tnear:tp==null?[]:near(pool.filter(inTp)),
+    ch:tp==null?[]:lvOrder(pool.filter(x=>!inTp(x)&&lev(x)===L),seenIds),near:near(pool.filter(x=>tp==null||!inTp(x)))};
+  const nq=L===1?{obj:quota.obj,short:quota.short,long:0}:quota;
+  let items=[];
+  if(only&&only.length){only.forEach(x=>used.add(x.id));items=only.slice()}
+  else{const add=(arr,k)=>{items=items.concat(arr);src[k]+=arr.length},need=()=>LV_N-items.length;
+    const gen=strict=>{const out=[];for(let i=0,n=need();i<n;i++){const it=lvGenItem(s,g,L,tp,strict);if(it&&!used.has(it.id)){out.push(it);used.add(it.id)}}return out};
+    add(lvTake(T.own,LV_N,used,cnt,quota),"own");
+    if(need()>0&&tp!=null)add(lvTake(T.tnear,need(),used,cnt,nq),"near");
+    if(need()>0&&tp!=null)add(gen(true),"gen");
+    if(need()>0)add(lvTake(T.ch,need(),used,cnt,quota),"ch");
+    if(need()>0)add(gen(false),"gen");
+    if(need()>0)add(lvTake(T.near,need(),used,cnt,nq),"near")}
+  /* written answers are spread out, never first; a share of the MCQs that can be typed are asked as typed answers */
+  items=shuffle(items);const fi=items.findIndex(x=>x.o);if(fi>0){const [x]=items.splice(fi,1);items.unshift(x)}
+  const canType=items.filter(x=>lvTyped(x)),want=new Set(shuffle(canType).slice(0,Math.max(Math.min(2,canType.length),Math.round(canType.length*[0,.35,.45,.65][L]))).map(x=>x.id));
+  const run={s,g,tp,L,key:lvKey(s,g,tp,L),items:items.map(x=>lvRunItem(x,want.has(x.id),false)),i:0,extra:0,src,rest:T,used,retry:!!(only&&only.length),poolN:pool.length,t0:Date.now(),done:false};
+  return run}
+function lvRunItem(x,typed,extra){return Object.assign({x,extra,st:null,given:"",shown:false,close:false,ovr:false},lvForm(x,typed))}
+function lvExtra(run){const {s,g,tp,L}=run,take=k=>{const x=(run.rest[k]||[]).find(y=>!run.used.has(y.id));if(x){run.used.add(x.id);return lvRunItem(x,!!lvTyped(x)&&Math.random()<.5,true)}return null},gen=strict=>{const gi=lvGenItem(s,g,L,tp,strict);if(gi){run.used.add(gi.id);return lvRunItem(gi,Math.random()<.5,true)}return null};
+  const e=take("own")||(tp!=null&&(take("tnear")||gen(true)))||take("ch")||gen(false)||take("near");if(e)return e;
+  const miss=run.items.filter(it=>it.st==="w"&&!it.again);if(miss.length){const m=miss[0];m.again=true;const it=lvRunItem(m.x,false,true);it.again=true;return it}
+  return null}
+function lvStart(s,g,tp,L,only){if(!SUBJ[s]||!CHAP[s]||!CHAP[s][g])return false;LV.s=s;LV.open=g;LV.quit=false;const run=lvBuild(s,g,tp,L,only);if(!run.items.length){alertBox("There are no questions at this level for this chapter yet. Try another level or chapter.");return false}LV.run=run;LV.focus="q";return true}
+
+/* ---------- answering ---------- */
+function lvCur(){const r=LV.run;return r&&!r.done?r.items[r.i]:null}
+function lvFinalize(noExtra){const r=LV.run,it=lvCur();if(!it||!it.st||it.fin)return;it.fin=true;const x=it.x,ok=it.st==="r";
+  try{logAttempt(x.s,x.chn||CHAP[x.s][x.ch],ok)}catch(e){}
+  if(!ok){try{if(BYID[x.id]||x.gen||x.nc||x.nt||String(x.id).startsWith("gs~"))addMistake(x.id,x)}catch(e){}
+    if(!noExtra&&r.extra<LV_MAXX){const e=lvExtra(r);if(e){r.items.push(e);r.extra++;it.added=true}}}}
+function lvNext(){const r=LV.run;if(!r)return;lvFinalize();r.i++;LV.focus="q";if(r.i>=r.items.length)lvFinish()}
+function lvFinish(){const r=LV.run;r.done=true;const right=r.items.filter(it=>it.st==="r").length,tot=r.items.length,pct=tot?Math.round(right*100/tot):0,stars=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  r.right=right;r.pct=pct;r.stars=stars;const rec=lvData[r.key]||{};r.prev={b:rec.b||0,st:rec.st||0};
+  rec.b=Math.max(rec.b||0,pct);rec.st=Math.max(rec.st||0,stars);rec.n=(rec.n||0)+1;rec.t=Date.now();
+  rec.seen=[...new Set(r.items.map(it=>it.x.id).filter(id=>!String(id).startsWith("gl~")).concat(rec.seen||[]))].slice(0,40);
+  lvData[r.key]=rec;store.set("bph_lvl",lvData);try{markActive()}catch(e){}LV.focus="end"}
+function lvStars(n,big){return `<span class="${big?"lvstars":"lvsm"}" aria-hidden="true">${"★".repeat(n)}<span class="off">${"★".repeat(3-n)}</span></span>${big?`<span class="sr">${n} of 3 stars</span>`:""}`}
+function lvBtn(s,g,tp,L,attr,dis){const rec=lvData[lvKey(s,g,tp,L)]||{},st=rec.st||0;
+  return `<button class="lvb d${L}" data-${attr}="${s}|${g}|${tp==null?"c":tp}|${L}" ${dis?"disabled":""} aria-label="${LV_NAME[L]}${rec.n?`, best ${rec.b}%, ${st} of 3 stars`:""}"><span>${LV_NAME[L]}</span>${lvStars(st)}</button>`}
+
+/* ---------- screens ---------- */
+function renderLevel(){const box=document.getElementById("levelBox");if(!box)return;const subs=lvSubjects();box.classList.toggle("lvstill",!!LV.run);
+  if(!subs.length){box.innerHTML=`<div class="empty">No subjects with questions in this class yet.</div>`;return}
+  if(!subs.includes(LV.s))LV.s=subs[0];
+  if(LV.run&&!LV.run.done&&!LV.run.quit){box.innerHTML=lvRunHTML();lvBind(box);return}
+  if(LV.run&&LV.run.done){box.innerHTML=lvEndHTML();lvBind(box);return}
+  const s=LV.s,chs=CHAP[s]||[];
+  let h=`<div class="card lvhow"><div class="pills" role="group" aria-label="Subject">${subs.map(k=>`<button class="pill ${k===s?"on":""}" style="--c:${C(k)}" data-lvs="${k}" aria-pressed="${k===s}">${SUBJ[k].name}</button>`).join("")}</div>
+  <ul class="note"><li><b>Easy, Medium, Hard:</b> 10 questions in each level, for a whole chapter or for one topic.</li><li><b>Every wrong answer adds one more question</b> (up to 10 extra), so you practise exactly what you missed.</li><li>All types: MCQ, fill in the blank, one-word, numerical, assertion–reason, short answer, long answer and case-based. For written answers, compare with the model answer and mark yourself honestly.</li><li>Stars: 90% or more ★★★, 70% ★★, 50% ★. Wrong answers also go to your <button class="linkbtn" data-go="mistakes">Revision list</button>.</li></ul></div>`;
+  h+=`<div class="lvlist" style="--c:${C(s)}">${chs.map((n,g)=>{const has=!!(lvPool(s,g).length||lvGens(s,g).length),open=LV.open===g&&has;
+    return `<div class="lvch ${open?"open":""}"><div class="lvchh"><b>${g+1}. ${n}</b><span class="lvbtns">${[1,2,3].map(L=>lvBtn(s,g,null,L,"lvgo",!has)).join("")}</span>${has?`<button class="btn ghost small lvtgl" data-lvopen="${g}" aria-expanded="${open}">${open?"Hide topics":"Topics"}</button>`:`<span class="note" style="margin:0">No questions yet</span>`}</div>${open?lvTopicsHTML(s,g):""}</div>`}).join("")}</div>`;
+  box.innerHTML=h;lvBind(box)}
+function lvTopicsHTML(s,g){const pool=lvPool(s,g),tl=chTopics(s,g),lv=[0,0,0,0];pool.forEach(x=>lv[lvLevel(lvScore(x))]++);
+  const gn=lvGens(s,g).length?" · plus new number questions made fresh every time":"";
+  let h=`<div class="lvtp"><p class="note" style="margin:0 0 6px">This chapter has ${pool.length} question${pool.length===1?"":"s"}: ${lv[1]} easy, ${lv[2]} medium, ${lv[3]} hard${gn}. When a level or topic has fewer than 10 of its own, the set is completed from the rest of the chapter.</p>`;
+  if(!tl.length)return h+`<p class="note" style="margin:0">This chapter has no separate topics. Use the buttons above to practise the whole chapter.</p></div>`;
+  const tc=tl.map((_,i)=>pool.filter(x=>qTopic(s,g,x)===i).length);
+  return h+tl.map((t,i)=>`<div class="lvtrow"><span>${t}<small>${tc[i]?`${tc[i]} question${tc[i]>1?"s":""} on this topic`:"Practised from the whole chapter"}</small></span><span class="lvbtns">${[1,2,3].map(L=>lvBtn(s,g,i,L,"lvgo")).join("")}</span></div>`).join("")+`</div>`}
+function lvRunHTML(){const r=LV.run,it=lvCur(),x=it.x,tl=r.tp!=null?chTopics(r.s,r.g):[],right=r.items.filter(y=>y.st==="r"&&y.fin).length,wrong=r.items.filter(y=>y.st==="w"&&y.fin).length;
+  const where=`${SUBJ[r.s].name} · ${CHAP[r.s][r.g]}${r.tp!=null&&tl[r.tp]?` · ${tl[r.tp]}`:""}`;
+  const mk=it.f==="mcq"||it.f==="ar"||it.f==="fill"||it.f==="one"||!x.m?"1 mark":`${x.m} mark${x.m>1?"s":""}`;
+  let body="";
+  if(it.ui==="opt"){body=x.o.map((o,j)=>{let c="opt";if(it.st){if(j===x.a)c+=" right";else if(j===it.pick)c+=" wrong"}return `<button class="${c}" data-lvo="${j}" ${it.st?"disabled":""}>${L(j)}. ${o}</button>`}).join("")}
+  else if(it.ui==="type"){body=`<label class="lvlab" for="lvIn">${it.f==="num"?"Your answer (a number; units optional)":it.f==="one"?"Your answer (one word or a short phrase)":"Fill in the blank"}</label><input type="text" id="lvIn" class="lvin" autocomplete="off" autocapitalize="off" spellcheck="false" value="${lvEsc(it.given)}" ${it.st?"disabled":""}>${it.st?"":`<div class="row" style="margin-top:10px"><button class="btn small" data-lvchk="1">Check</button><button class="btn ghost small" data-lvgive="1">I don't know</button></div>`}`}
+  else{body=`<label class="lvlab" for="lvTa">Write your answer (optional; only you see it), then check it against the model answer.</label><textarea id="lvTa" class="lvta" rows="${x.t==="la"||x.t==="case"?6:3}">${lvEsc(it.given)}</textarea>${it.shown?"":`<div class="row" style="margin-top:10px"><button class="btn small" data-lvshow="1">Show model answer</button></div>`}`}
+  let fb="";
+  if(it.ui==="self"&&it.shown){fb=`<div class="ans"><b>Model answer:</b> ${x.sol||""}</div>${it.st?"":`<p class="lvq2">Did your answer cover the main points?</p><div class="row"><button class="btn small" data-lvself="1">I got it right</button><button class="btn ghost small" data-lvself="0">I missed points</button></div>`}`}
+  if(it.st){const ok=it.st==="r",ansT=it.ui==="opt"?`${L(x.a)}. ${x.o[x.a]}`:it.ui==="type"?it.ans:"";
+    fb+=`<div class="lvfb ${ok?"ok":"no"}">${it.ui==="self"?`<b>${ok?"Well done.":"Marked to practise again."}</b>`:ok?`<b>${it.ovr?"Counted as right.":it.close?"Right! (check the spelling)":"Correct."}</b>`:`<b>${!it.given?"Here is the answer.":"Not quite."}</b>`}${it.ui!=="self"&&(!ok||it.close)?` The answer is <b>${ansT}</b>.`:""}${!ok&&r.extra<LV_MAXX&&!it.fin?`<span class="lvadd">+1 question added for practice</span>`:""}${it.ui==="self"?"":`<div class="lvsol">${lvSol(it)}</div>`}</div>
+    <div class="row" style="margin-top:10px"><button class="btn lvnext" data-lvnext="1">${r.i+1<r.items.length||(!ok&&r.extra<LV_MAXX)?"Next question":"See my result"}</button>${!ok&&it.ui==="type"&&it.given?`<button class="btn ghost small" data-lvovr="1">My answer means the same</button>`:""}</div>`}
+  const pr=Math.round(r.i*100/r.items.length);
+  return `<div class="card lvrun" style="--c:${C(r.s)}"><div class="lvtop"><span>${where}</span><span class="tag d${r.L}">${LV_NAME[r.L]}${r.retry?" · missed ones":""}</span></div>
+  <div class="lvprog"><span>Question ${r.i+1} of ${r.items.length}${r.extra?` <small>(${r.extra} extra)</small>`:""}</span><span><span class="lvok">✓ ${right}</span> · <span class="lvno">✗ ${wrong}</span></span></div>
+  <div class="bar" role="progressbar" aria-label="Progress" aria-valuenow="${pr}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pr}%"></i></div>
+  <div class="q lvq"><div class="qhead"><span class="tag m">${LV_FMT[it.f]}</span>${mk?`<span class="tag">${mk}</span>`:""}${it.extra?`<span class="tag warn">${it.again?"Try again":"Extra question"}</span>`:""}${x.gen?`<span class="tag">New numbers</span>`:x.nc?`<span class="tag">NCERT</span>`:x.nt?`<span class="tag">From the notes</span>`:""}</div>
+  <div class="qt" tabindex="-1">${it.ui==="type"?it.stem:x.q}</div>${body}<div aria-live="polite">${fb}</div></div>
+  <div class="row" style="margin-top:12px;justify-content:space-between"><span class="note" style="margin:0">${it.ui==="type"?"Press Enter to check.":""}</span><button class="btn ghost small" data-lvquit="1">${LV.quit?"Tap again to end":"End practice"}</button></div></div>`}
+function lvEndHTML(){const r=LV.run,tl=r.tp!=null?chTopics(r.s,r.g):[],tot=r.items.filter(it=>it.fin).length,miss=r.items.filter(it=>it.fin&&it.st==="w");
+  const where=`${CHAP[r.s][r.g]}${r.tp!=null&&tl[r.tp]?` · ${tl[r.tp]}`:""}`,first=r.items.slice(0,Math.min(LV_N,r.items.length)).filter(it=>it.st==="r").length;
+  const msg=r.stars===3?"Excellent! You have this level under control.":r.stars===2?"Good work. Look at the ones you missed and try once more.":r.stars===1?"A fair start. Read the solutions below, then retry the missed ones.":"Keep going. Read the notes for this chapter, then retry this level.";
+  const srcN=[r.src.near?`${r.src.near} from a nearby level`:"",r.src.gen?`${r.src.gen} with fresh numbers`:"",r.src.ch?`${r.src.ch} from the rest of the chapter`:""].filter(Boolean);
+  const next=r.L<3?`<button class="btn" data-lvgo="${r.s}|${r.g}|${r.tp==null?"c":r.tp}|${r.L+1}">Next level: ${LV_NAME[r.L+1]}</button>`:"";
+  const rev=r.items.filter(it=>it.fin).map((it,n)=>{const x=it.x,ans=it.ui==="opt"?`${L(x.a)}. ${x.o[x.a]}`:it.ui==="type"?it.ans:"";
+    return `<details class="lvri ${it.st==="r"?"r":"w"}"><summary><span class="lvmk" aria-hidden="true">${it.st==="r"?"✓":"✗"}</span> <span class="sr">${it.st==="r"?"Right":"Wrong"}:</span> Q${n+1} · ${LV_FMT[it.f]}${it.extra?" · extra":""}</summary><div class="qt">${it.ui==="type"?it.stem:x.q}</div>${it.ui==="opt"&&it.pick!=null&&it.pick!==x.a?`<p class="note">You chose ${L(it.pick)}.</p>`:""}${it.ui==="type"&&it.given?`<p class="note">You wrote: ${lvEsc(it.given)}</p>`:""}<div class="ans">${ans?`<b>Answer: ${ans}.</b> `:""}${lvSol(it)}</div></details>`}).join("");
+  return `<div class="card lvend" style="--c:${C(r.s)}"><div class="eyebrow">${SUBJ[r.s].name} · ${LV_NAME[r.L]}${r.retry?" · missed ones":""}</div><h2>${r.quit?"Practice ended":`${LV_NAME[r.L]} level done!`}</h2><p class="note" style="margin-top:0">${where}</p>
+  ${r.quit?"":lvStars(r.stars,true)}<p class="lvscore"><b>${r.right} of ${tot}</b> right${tot?` (${Math.round(r.right*100/tot)}%)`:""}.${r.extra?` You answered ${Math.min(LV_N,r.items.length)} questions and ${r.extra} extra for the ones you missed.`:""}${!r.quit&&r.items.length>LV_N?` First 10: ${first} right.`:""}</p>
+  <p>${r.quit?"This set was not finished, so it does not count towards your stars.":msg}${!r.quit&&r.prev.n!==0&&r.prev.st>r.stars?` Your best on this level is still ${r.prev.st} star${r.prev.st>1?"s":""} (${r.prev.b}%).`:""}</p>
+  ${srcN.length?`<p class="note">This set had ${srcN.join(", ")}, because this ${r.tp!=null?"topic":"level"} has fewer than 10 questions of its own.</p>`:""}
+  <div class="row">${miss.length?`<button class="btn" data-lvretry="1">Retry the ${miss.length} I missed</button>`:""}<button class="btn ${miss.length?"ghost":""}" data-lvgo="${r.s}|${r.g}|${r.tp==null?"c":r.tp}|${r.L}">New set: ${LV_NAME[r.L]}</button>${next}<button class="btn ghost" data-lvhome="1">All chapters</button></div></div>
+  ${rev?`<div class="card"><h2>Check your answers</h2><div class="lvrev">${rev}</div></div>`:""}`}
+function lvBind(box){
+  if(LV.focus){const f=LV.focus;LV.focus=null;let el=null;
+    if(f==="q")el=box.querySelector("#lvIn:not([disabled])")||box.querySelector(".lvq .qt");else if(f==="next")el=box.querySelector(".lvnext");else if(f==="self")el=box.querySelector("[data-lvself]");else if(f==="end")el=box.querySelector(".lvend h2");
+    if(el){if(f==="end")el.setAttribute("tabindex","-1");try{el.focus({preventScroll:true})}catch(e){}if(f==="q"||f==="end")try{box.querySelector(".lvrun,.lvend").scrollIntoView({block:"start",behavior:"auto"})}catch(e){}}}
+  box.oninput=e=>{const it=lvCur();if(!it)return;if(e.target.id==="lvIn"||e.target.id==="lvTa")it.given=e.target.value};
+  box.onkeydown=e=>{if(e.key==="Enter"&&e.target.id==="lvIn"&&!e.isComposing){e.preventDefault();const b=box.querySelector("[data-lvchk]");if(b)b.click()}};
+  box.onclick=e=>{const b=e.target.closest("button");if(!b||!box.contains(b)||b.disabled)return;const d=b.dataset;
+    if(d.lvs){LV.s=d.lvs;LV.open=null;renderLevel();return}
+    if(d.lvopen!=null){const g=+d.lvopen;LV.open=LV.open===g?null:g;renderLevel();const t=box.querySelector(`[data-lvopen="${g}"]`);if(t)try{t.focus()}catch(_){}return}
+    if(d.lvgo){const [s,g,tp,L]=d.lvgo.split("|");if(lvStart(s,+g,tp==="c"?null:+tp,+L))renderLevel();return}
+    if(d.lvhome){LV.run=null;renderLevel();return}
+    if(d.lvretry){const r=LV.run,miss=r.items.filter(it=>it.fin&&it.st==="w").map(it=>it.x);const uniq=[...new Map(miss.map(x=>[x.id,x])).values()];if(lvStart(r.s,r.g,r.tp,r.L,uniq))renderLevel();return}
+    const r=LV.run,it=lvCur();if(!r)return;
+    if(d.lvquit){if(!LV.quit){LV.quit=true;renderLevel();const q=box.querySelector("[data-lvquit]");if(q)try{q.focus()}catch(_){}return}LV.quit=false;if(it&&it.st)lvFinalize(true);r.done=true;r.quit=true;r.right=r.items.filter(y=>y.fin&&y.st==="r").length;r.prev={n:0};LV.focus="end";renderLevel();return}
+    if(!it)return;LV.quit=false;
+    if(d.lvo!=null&&!it.st){const j=+d.lvo;it.pick=j;it.st=j===it.x.a?"r":"w";LV.focus="next";renderLevel();return}
+    if(d.lvchk&&!it.st){const inp=box.querySelector("#lvIn");it.given=inp?inp.value:it.given;if(!String(it.given).trim()){if(inp){inp.setAttribute("aria-invalid","true");inp.placeholder="Type your answer first";try{inp.focus()}catch(_){}}return}
+      const c=lvCheck(it.given,it.ans,it.x.o?it.x.o.filter((o,j)=>j!==it.x.a):[]);it.st=c.ok?"r":"w";it.close=!!c.close;LV.focus="next";renderLevel();return}
+    if(d.lvgive&&!it.st){it.given="";it.st="w";LV.focus="next";renderLevel();return}
+    if(d.lvovr&&it.st==="w"&&!it.fin){it.st="r";it.ovr=true;LV.focus="next";renderLevel();return}
+    if(d.lvshow){const ta=box.querySelector("#lvTa");if(ta)it.given=ta.value;it.shown=true;LV.focus="self";renderLevel();return}
+    if(d.lvself!=null&&it.shown&&!it.st){it.st=d.lvself==="1"?"r":"w";LV.focus="next";renderLevel();return}
+    if(d.lvnext&&it.st){lvNext();renderLevel();return}}}
+
+function renderMasti(){const box=document.getElementById("mastiBox");if(!box)return;if(CLS!=="9"){box.innerHTML="";box.hidden=true;return}box.hidden=false;
+  const L=lv9(XP9.t),t=xpDay(),F=fun9All(),day=Math.floor(Date.now()/864e5),fact=F.facts.length?F.facts[day%F.facts.length]:"",joke=F.jokes.length?F.jokes[(day*7)%F.jokes.length]:"";
+  box.innerHTML=`<div class="card masti"><div class="m9top"><span class="m9av" aria-hidden="true">${L.ic}</span><div class="m9id"><div class="m9lv">Level ${L.i+1} · ${L.name}</div><div class="m9xp"><b>${XP9.t}</b> XP${L.to?` · ${L.to-XP9.t} XP to ${L.next}`:" · Max level! 👑"}</div></div><span class="m9today"><b>+${t.xp}</b><small>XP today</small></span></div>
+  <div class="bar m9bar" role="progressbar" aria-label="Progress to next level" aria-valuenow="${L.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${L.pct}%"></i></div>
+  <h3 class="m9h">Aaj ke missions</h3><ul class="m9miss">${MISS9.map(([id,l,f,b,h])=>{const ok=f(t);return `<li class="${ok?"done":""}"><span class="m9chk" aria-hidden="true">${ok?"✅":"⬜"}</span><span><b>${l}</b><small>${h} · +${b} XP${ok?" · done":""}</small></span></li>`}).join("")}</ul>
+  <div class="m9row">${fact?`<div class="m9fact"><b>🤯 Aaj ka fact</b><p>${fact}</p></div>`:""}${joke?`<div class="m9joke"><b>😂 Aaj ka joke</b><p>${joke}</p></div>`:""}</div>
+  <div class="row m9btns"><button class="btn" data-battle="any">⚔️ Quiz battle</button><button class="btn ghost" data-spin9="1">🎡 Spin the wheel</button><button class="btn ghost" data-go="fun">🎮 Masti zone</button></div></div>`}
+/* quiz battle: 10 questions, 15 s each, against Robo */
+let BT=null;
+function battleStart(){let s=FZ.s;let qs=mockPick(s,10,FZ.btch!=null?FZ.btch:null,{}).filter(q=>q.o&&q.o.length>1);if(qs.length<5)qs=mockPick(s,10,null,{}).filter(q=>q.o&&q.o.length>1);if(!qs.length){alertBox("No questions for this subject yet.");return}
+  BT={s,qs,i:0,me:0,robo:0,combo:0,best:0,left:15,ans:null,ra:null,rat:3+Math.floor(Math.random()*8),done:false,right:0};clearInterval(FZ.iv);FZ.iv=setInterval(battleTick,1000);funPlay()}
+function roboGuess(q){return Math.random()<0.65?q.a:(q.a+1+Math.floor(Math.random()*(q.o.length-1)))%q.o.length}
+function battleTick(){if(!BT||BT.done||FZ.g!=="battle"){clearInterval(FZ.iv);return}if(BT.ans!==null)return;BT.left--;const q=BT.qs[BT.i];
+  if(BT.ra===null&&15-BT.left>=BT.rat){BT.ra=roboGuess(q);if(BT.ra===q.a)BT.robo+=10}
+  if(BT.left<=0){BT.ans=-1;BT.combo=0;if(BT.ra===null){BT.ra=roboGuess(q);if(BT.ra===q.a)BT.robo+=10}try{logAttempt(BT.s,q.chn||"General",false)}catch(e){}funPlay();return}
+  const tt=document.getElementById("btT");if(tt)tt.textContent=BT.left;const rs=document.getElementById("btRobo");if(rs&&BT.ra!==null)rs.textContent="🤖 Robo has answered!";const rsc=document.getElementById("btRs");if(rsc)rsc.textContent=BT.robo}
+function battleAnswer(k){if(!BT||BT.ans!==null||BT.done)return;const q=BT.qs[BT.i],ok=k===q.a;BT.ans=k;
+  if(ok){BT.combo++;BT.right++;BT.best=Math.max(BT.best,BT.combo);BT.me+=10+(BT.left>=10?3:0)+(BT.combo>1?(BT.combo-1)*2:0)}else BT.combo=0;
+  if(BT.ra===null){BT.ra=roboGuess(q);if(BT.ra===q.a)BT.robo+=10}
+  try{logAttempt(BT.s,q.chn||"General",ok)}catch(e){}funPlay()}
+function battleNext(){if(!BT)return;BT.i++;if(BT.i>=BT.qs.length){BT.done=true;clearInterval(FZ.iv);const key=BT.s+"|battle";if(funBest[key]==null||BT.me>funBest[key]){funBest[key]=BT.me;store.set("bph_funbest",funBest)}try{markActive()}catch(e){}xpAdd(20,"game");funPlay();return}
+  Object.assign(BT,{left:15,ans:null,ra:null,rat:3+Math.floor(Math.random()*8)});funPlay()}
+function battlePlay(el){if(!BT||BT.s!==FZ.s){el.innerHTML=`<div class="btintro"><div class="btvs"><span>🧑‍🎓</span><b>VS</b><span>🤖</span></div><p>10 questions from <b>${SUBJ[FZ.s].name}</b>${FZ.btch!=null&&CHAP[FZ.s]&&CHAP[FZ.s][FZ.btch]?` · ${CHAP[FZ.s][FZ.btch]}`:""}. 15 seconds each. Right answer +10, fast answer +3, streak bonus! Robo is quick, but not always right.</p><div class="row" style="justify-content:center"><button class="btn" data-btstart="1">Start battle ⚔️</button></div>${funBest[FZ.s+"|battle"]!=null?`<p class="note" style="text-align:center">Your best: ${funBest[FZ.s+"|battle"]} points</p>`:""}</div>`;return}
+  if(BT.done){const win=BT.me>BT.robo,draw=BT.me===BT.robo;el.innerHTML=`<div class="btend"><div class="fzbig">${win?"🏆":draw?"🤝":"🤖"}</div><h3 style="text-align:center;margin:4px 0">${win?"You win!":draw?"It's a draw!":"Robo wins this time!"}</h3><p style="text-align:center">You <b>${BT.me}</b> · Robo <b>${BT.robo}</b> · ${BT.right}/${BT.qs.length} right · best streak ${BT.best}${CLS==="9"?" · +20 XP":""}</p><div class="row" style="justify-content:center"><button class="btn" data-btstart="1">Play again</button><button class="btn ghost" data-go="mistakes">Revise mistakes</button></div></div>`;return}
+  const q=BT.qs[BT.i],shown=BT.ans!==null;
+  el.innerHTML=`<div class="btbar"><span class="btsc">🧑‍🎓 You <b>${BT.me}</b></span><span class="tag" data-nomath>Q ${BT.i+1} of ${BT.qs.length} · ⏱ <span id="btT">${BT.left}</span>s</span><span class="btsc">🤖 Robo <b id="btRs">${BT.robo}</b></span></div>${BT.combo>1?`<p class="btcombo">🔥 ${BT.combo} in a row!</p>`:""}
+  <div class="qt" style="margin:12px 0">${q.q}</div><div class="btopts">${q.o.map((o,k)=>`<button class="btopt ${shown?(k===q.a?"ok":k===BT.ans?"bad":""):""}" data-btans="${k}" ${shown?"disabled":""}>${String.fromCharCode(65+k)}. ${o}</button>`).join("")}</div>
+  <p class="note" id="btRobo">${BT.ra!==null?(shown?(BT.ra===q.a?"🤖 Robo got it right.":"🤖 Robo got it wrong!"):"🤖 Robo has answered!"):"🤖 Robo is thinking…"}</p>
+  ${shown?`<div class="ans">${BT.ans===q.a?"<b>Sahi jawab! ✅</b>":BT.ans===-1?"<b>Time up! ⏰</b>":"<b>Oops! ❌</b>"} ${q.sol||""}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-btnext="1">${BT.i+1<BT.qs.length?"Next ▶":"See result 🏁"}</button></div>`:""}`}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.battle){const [s0,g0]=d.battle.split("|");const subs=funSubs();FZ.s=s0==="any"||!subs.includes(s0)?subs[Math.floor(Math.random()*subs.length)]:s0;FZ.btch=g0!=null&&g0!==""?+g0:null;FZ.g="battle";BT=null;clearInterval(FZ.iv);go("fun");try{renderFun()}catch(err){}}
+  if(d.btstart)battleStart();
+  if(d.btans!==undefined)battleAnswer(+d.btans);
+  if(d.btnext)battleNext();
+  if(d.spin9){const ks=KEYS.filter(k=>CHAP[k]&&CHAP[k].length),s0=ks[Math.floor(Math.random()*ks.length)],g0=Math.floor(Math.random()*CHAP[s0].length);alertBox("🎡 Wheel stopped at: "+SUBJ[s0].name+" → "+CHAP[s0][g0]+". Read its story!");CHS={s:s0,g:g0,tab:"story",more:0};saveCHS();go("chapter")}
+});
+document.addEventListener("change",e=>{const el=e.target;if(CLS==="9"&&el&&el.dataset&&el.dataset.k&&el.checked)xpOnce("tick|"+el.dataset.k,15)});
 /* ---------- MIND RELAX ---------- */
 let RX={b:null,t:0,iv:null},AUD=null,journal=store.get("bph_journal","");
 const AFFIRM=["I don't have to be perfect. I just have to keep going.","One chapter at a time is enough.","Mistakes in practice mean fewer mistakes in the exam.","I have prepared before and I can do it again.","Rest is part of studying, not a break from it.","My worth is not a mark on a paper.","Small steps every day add up to big results.","I can ask for help when I need it."];
@@ -1679,8 +2125,8 @@ function renderSkills(){const box=document.getElementById("skillsBox");if(!box)r
   <div class="card"><h2>Time management</h2><div class="two"><div><h3>Priority matrix</h3><div class="eis"><div><b>Urgent + important</b><span>Do now: tomorrow's test, pending homework</span></div><div><b>Important, not urgent</b><span>Plan it: weak chapters, revision, health</span></div><div><b>Urgent, not important</b><span>Keep short: most messages and calls</span></div><div><b>Neither</b><span>Cut down: endless scrolling</span></div></div></div><div><h3>A balanced day</h3><ul><li>2–3 deep-study blocks in your best hours</li><li>One practice/test block</li><li>30 minutes of exercise or play</li><li>A short revision before sleep</li><li>Phone away while studying</li></ul></div></div></div>
   <div class="card"><h2>Career paths after Class 12 (${STREAMS[STREAM&&STREAM.id]?STREAMS[STREAM.id].name:"your stream"})</h2><ul>${car.map(c=>`<li>${c}</li>`).join("")}</ul><p class="note">Check entrance rules and dates on each official website (see Official links).</p></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.fzs){FZ.s=d.fzs;FZ.st=null;FZ.m=null;FZ.w=null;clearInterval(FZ.iv);renderFun()}
-  if(d.fzg!==undefined){FZ.g=d.fzg||null;FZ.st=null;FZ.m=null;FZ.w=null;FZ.tz=null;FZ.tzshow=false;clearInterval(FZ.iv);renderFun()}
+  if(d.fzs){FZ.s=d.fzs;BT=null;FZ.st=null;FZ.m=null;FZ.w=null;clearInterval(FZ.iv);renderFun()}
+  if(d.fzg!==undefined){FZ.g=d.fzg||null;BT=null;FZ.btch=null;FZ.st=null;FZ.m=null;FZ.w=null;FZ.tz=null;FZ.tzshow=false;clearInterval(FZ.iv);renderFun()}
   if(d.fzstart)speedStart();
   if(d.fztf&&FZ.st&&!FZ.st.done){const q=FZ.st.q[FZ.st.i],truth=q.show===q.a,ok=(d.fztf==="1")===truth;FZ.st.n++;if(ok)FZ.st.score++;FZ.st.fb=ok?"Right!":`Not quite — the answer is ${q.o[q.a]}.`;FZ.st.i=(FZ.st.i+1)%FZ.st.q.length;funPlay()}
   if(d.fzl!==undefined&&FZ.m){FZ.m.sel=+d.fzl;funPlay()}
@@ -1962,20 +2408,20 @@ function renderAccount(where){const gs=document.getElementById("gate"),G=where==
     <details class="card"><summary><b>Get a new recovery code</b></summary><p class="note">Use this if you lost your code. The old code stops working.</p><form class="authform" data-acctform="code" novalidate>${pwField("acCodePw","Your password","current-password")}${amsg}<button class="btn small" type="button" data-fsubmit="1">Show a new code</button></form></details>
     <details class="card"><summary><b>Delete account</b></summary><p class="note">This removes the account and all its progress from this device, and it can't be undone. To keep your progress, download a backup from Report card first.</p><form class="authform" data-acctform="del" novalidate>${pwField("acDelPw","Your password","current-password")}${amsg}<button class="btn small danger" type="button" data-fsubmit="1">Delete my account</button></form></details>`;return}
   if(t)t.textContent={login:"Log in",signup:"Create account",forgot:"Reset your password"}[ACCT_TAB]||"Log in";const tabs=[["login","Log in"],["signup","Create account"],["forgot","Forgot password"]];const ok=window.__ACCT_OKMSG;window.__ACCT_OKMSG=null;let f="";
-  if(ACCT_TAB==="login")f=`<form class="authform" data-acctform="login" novalidate>${acctField("alUser","Username","text",'autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required')}${pwField("alPw","Password","current-password")}${amsg}<button class="btn" type="button" data-fsubmit="1">Log in</button><p class="note" style="margin:0">New here? <button type="button" class="linkbtn" data-accttab="signup">Create an account</button></p></form>`;
+  if(ACCT_TAB==="login")f=`<form class="authform" data-acctform="login" novalidate>${acctWhereHTML()}${acctField("alUser","Username","text",'autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required')}${pwField("alPw","Password","current-password")}<p class="hint capsnote" hidden>Caps Lock is on.</p>${amsg}<button class="btn" type="button" data-fsubmit="1">Log in</button><p class="note" style="margin:0">New here? <button type="button" class="linkbtn" data-accttab="signup">Create an account</button></p></form>`;
   if(ACCT_TAB==="signup"){const has=BPHAuth.hasProgress();f=`<form class="authform" data-acctform="signup" novalidate>${acctField("asName","Your name (shown on your dashboard)","text",'maxlength="40" autocomplete="nickname"')}${acctField("asUser","Choose a username","text",'autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required aria-describedby="asUserHint"')}<p class="hint" id="asUserHint">3–40 characters with no spaces: letters, numbers, and . _ - @. Your email address works too.</p>${pwField("asPw","Choose a password (8 or more characters)","new-password")}${pwField("asPw2","Type the password again","new-password")}${has?`<label class="chk" for="asKeep"><input type="checkbox" id="asKeep" checked> <span>Move the progress already on this device into my new account</span></label>`:""}${amsg}<button class="btn" type="button" data-fsubmit="1">Create account</button></form>`}
   if(ACCT_TAB==="forgot")f=`<form class="authform" data-acctform="forgot" novalidate><p class="note" style="margin:0">Use the recovery code you wrote down when you created the account.</p>${acctField("afUser","Username","text",'autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required')}${acctField("afCode","Recovery code (like ABCD-EFGH-JKLM)","text",'autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required')}${pwField("afPw","New password (8 or more characters)","new-password")}${pwField("afPw2","Type the new password again","new-password")}${amsg}<button class="btn" type="button" data-fsubmit="1">Set new password</button></form>`;
   box.innerHTML=`${ok?`<p class="amsg ok" role="status">${escH(ok)}</p>`:""}<div class="${G?"":"card"}">${G?`<h2 class="gateh">${ACCT_TAB==="signup"?"Create your account":ACCT_TAB==="forgot"?"Reset your password":"Log in to continue"}</h2>`:""}<div class="seg" role="tablist" aria-label="Account options">${tabs.map(([k,l])=>`<button type="button" role="tab" aria-selected="${ACCT_TAB===k}" class="${ACCT_TAB===k?"on":""}" data-accttab="${k}">${l}</button>`).join("")}</div>${f}</div>
   ${G?"":`<div class="card"><h2>About accounts</h2><ul><li>Each student using this phone or computer gets their own progress, test marks and study plan.</li><li>For now, accounts and progress are stored only on this device. Nothing is sent over the internet.</li><li>Saving across devices comes with the cloud update.</li></ul></div>`}`}
-function acctHome(st,md){return !st?"streams":(md&&md!=="board"?"xhome":"home")}
+function acctHome(st,md){return !window.CLASS?"classes":!st?"streams":(md&&md!=="board"?"xhome":"home")}
 function acctReload(page,toast){window.__softReload();try{let pg=page||"home";if(pg==="home")pg=acctHome(window.STREAM,window.MODE);window.go&&window.go(pg)}catch(e){}if(toast)setTimeout(()=>{try{alertBox(toast)}catch(e){}},50)}
 function acctErr(form,e){const m=form.querySelector(".amsg");if(m){m.textContent=(e&&e.message)||"Something went wrong. Please try again.";m.hidden=false}const b=form.querySelector("button[data-fsubmit]");if(b){b.disabled=false;b.textContent=b.dataset.label||b.textContent}}
 function acctSubmit(form){if(!form||!ACCT_OK())return;try{
   const v=id=>{const el=form.querySelector("#"+id);return el?el.value:""},kind=form.dataset.acctform,b=form.querySelector("button[data-fsubmit]"),m=form.querySelector(".amsg");
   if(m)m.hidden=true;if(b){if(b.disabled)return;b.dataset.label=b.textContent;b.disabled=true;b.textContent="Please wait…"}
   let p;
-  if(kind==="login")p=BPHAuth.signIn(v("alUser"),v("alPw")).then(()=>{const c=BPHAuth.current();setGuest(false);setWelcome(c,"back");acctReload("streams")});
-  else if(kind==="signup"){const kb=form.querySelector("#asKeep"),keep=kb?kb.checked:true;p=BPHAuth.signUp({name:v("asName"),username:v("asUser"),password:v("asPw"),confirm:v("asPw2"),keepProgress:keep}).then(r=>{window.__ACCT_REC=r;window.__ACCT_NEXT="streams";setGuest(false);acctReload("account")})}
+  if(kind==="login")p=BPHAuth.signIn(v("alUser"),v("alPw")).then(()=>{const c=BPHAuth.current();setGuest(false);setWelcome(c,"back");acctReload("classes")});
+  else if(kind==="signup"){const kb=form.querySelector("#asKeep"),keep=kb?kb.checked:true;p=BPHAuth.signUp({name:v("asName"),username:v("asUser"),password:v("asPw"),confirm:v("asPw2"),keepProgress:keep}).then(r=>{window.__ACCT_REC=r;window.__ACCT_NEXT="classes";setGuest(false);acctReload("account")})}
   else if(kind==="forgot")p=BPHAuth.resetWithCode(v("afUser"),v("afCode"),v("afPw"),v("afPw2")).then(r=>{window.__ACCT_REC=r;window.__ACCT_NEXT="login";renderAccount();scrollTo(0,0)});
   else if(kind==="name")p=Promise.resolve().then(()=>{BPHAuth.setName(v("acName"));window.__ACCT_OKMSG="Name saved.";acctReload("account")});
   else if(kind==="pw")p=BPHAuth.changePassword(v("acOld"),v("acNew"),v("acNew2")).then(()=>{window.__ACCT_OKMSG="Password changed.";renderAccount();scrollTo(0,0)});
@@ -1986,7 +2432,7 @@ document.addEventListener("submit",e=>{const form=e.target.closest&&e.target.clo
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.accttab){ACCT_TAB=d.accttab;renderAccount();const f=document.querySelector("#gateBox form input,#accountBox form input");if(f)f.focus()}
   if(d.pwshow){const i=document.getElementById(d.pwshow);if(i){const sh=i.type==="password";i.type=sh?"text":"password";b.textContent=sh?"Hide":"Show";b.setAttribute("aria-pressed",String(sh));b.setAttribute("aria-label",sh?"Hide password":"Show password")}}
-  if(d.acctdone){const nx=window.__ACCT_NEXT||"account";window.__ACCT_REC=null;window.__ACCT_NEXT=null;if(nx==="login"){ACCT_TAB="login";window.__ACCT_OKMSG="Password changed. Log in with your new password.";renderAccount();scrollTo(0,0)}else if(nx==="streams"){const c=BPHAuth.current();setWelcome(c,"new");go("streams")}else if(nx==="home"){const c=BPHAuth.current();go(acctHome(STREAM,MODE));alertBox("Welcome, "+(c?c.name:"")+"! Your account is ready.")}else renderAccount()}
+  if(d.acctdone){const nx=window.__ACCT_NEXT||"account";window.__ACCT_REC=null;window.__ACCT_NEXT=null;if(nx==="login"){ACCT_TAB="login";window.__ACCT_OKMSG="Password changed. Log in with your new password.";renderAccount();scrollTo(0,0)}else if(nx==="streams"||nx==="classes"){const c=BPHAuth.current();setWelcome(c,"new");go(nx)}else if(nx==="home"){const c=BPHAuth.current();go(acctHome(STREAM,MODE));alertBox("Welcome, "+(c?c.name:"")+"! Your account is ready.")}else renderAccount()}
   if(d.logout&&ACCT_OK()&&!b.disabled){b.disabled=true;BPHAuth.signOut().then(()=>{setGuest(false);acctReload("gate","You're logged out. Your progress is saved in your account.")},()=>{b.disabled=false;alertBox("Couldn't log out. Please try again.")})}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&ACCT_OK())BPHAuth.save()});
 window.addEventListener("pagehide",()=>{if(ACCT_OK())BPHAuth.save()});
@@ -2030,7 +2476,7 @@ function wlcConfetti(cv){if(!cv||!cv.getContext)return;const ctx=cv.getContext("
   const cols=["#ffd23f","#3ddc97","#4cc9f0","#f72585","#ff8c42","#b388ff"],P=[...Array(140)].map(()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.38,vx:(Math.random()-.5)*14*dpr,vy:(-Math.random()*14-5)*dpr,r:(4+Math.random()*5)*dpr,c:cols[Math.floor(Math.random()*cols.length)],a:Math.random()*6,va:(Math.random()-.5)*.3}));
   const t0=performance.now();const step=t=>{if(!document.getElementById("wlc"))return;const el=t-t0;ctx.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.35*dpr;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.globalAlpha=Math.max(0,1-el/3200);ctx.fillStyle=p.c;ctx.fillRect(-p.r,-p.r/2,p.r*2,p.r);ctx.restore()});if(el<3200)ov.__raf=requestAnimationFrame(step);else ctx.clearRect(0,0,W,H)};ov.__raf=requestAnimationFrame(step)}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.wlcclose){closeWelcome();return}if(e.target&&e.target.id==="wlc"){closeWelcome();return}
-  if(b&&b.dataset.guest){setGuest(true);go(!STREAM?"streams":NEEDMODE?"modes":(MODE==="board"?"home":"xhome"))}});
+  if(b&&b.dataset.guest){setGuest(true);go(!CLASS?"classes":!STREAM?"streams":NEEDMODE?"modes":(MODE==="board"?"home":"xhome"))}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("wlc"))closeWelcome()});
 
 /* form buttons work by click and Enter key, so nothing depends on the browser submitting a form
@@ -2038,19 +2484,19 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElement
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button[data-fsubmit]");if(!b)return;const f=b.closest("form");if(!f)return;e.preventDefault();if(f.dataset.acctform)acctSubmit(f);else if(f.dataset.pradd!==undefined)pracAdd(f)});
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing)return;const t=e.target;if(!t||t.tagName!=="INPUT")return;const f=t.closest("form[data-acctform],form[data-pradd]");if(!f)return;e.preventDefault();if(f.dataset.acctform)acctSubmit(f);else pracAdd(f)});
 /* ---------- consistent page labels ---------- */
-function syncLabels(){document.querySelectorAll("section.sec").forEach(sec=>{const g=PAGEGROUP[sec.id];if(!g||sec.id[0]==="x")return;const eb=sec.querySelector(".pagehead .eyebrow"),h1=sec.querySelector(".pagehead h1");if(eb)eb.textContent=g[0];if(h1&&sec.id[0]!=="x"&&sec.id!=="modes"&&!SUBJ[sec.id])h1.textContent=g[1]})}
+function syncLabels(){document.querySelectorAll("section.sec").forEach(sec=>{const g=PAGEGROUP[sec.id];if(!g||sec.id[0]==="x")return;const eb=sec.querySelector(".pagehead .eyebrow"),h1=sec.querySelector(".pagehead h1");if(sec.id==="classes")return;if(eb)eb.textContent=g[0];if(h1&&sec.id[0]!=="x"&&sec.id!=="modes"&&!SUBJ[sec.id])h1.textContent=g[1]})}
 /* ---------- INIT ---------- */
 var RUNID=(window.__RUNID=(window.__RUNID||0)+1),INITBOOT=true,
   INITQ=KEYS.map(k=>()=>renderSubject(k)).concat([()=>renderTracker(),()=>renderPYQ(),()=>renderTest(),()=>renderQuiz(),()=>renderImp(),()=>renderBuilder(),()=>renderPapers(),()=>renderExam(),()=>renderMistakes(),()=>renderStats(),()=>renderFocus(),()=>renderFormulas(),()=>renderCorner(),()=>renderPlanner(),()=>renderMock(),()=>renderNotes(),()=>renderNcert(),()=>renderBank(),()=>syncLabels()]);
 function initFlush(){while(INITQ.length){const f=INITQ.shift();try{f()}catch(e){console.error(e)}}}
 function initDrain(){if(window.__RUNID!==RUNID)return;const t=performance.now();while(INITQ.length&&performance.now()-t<25){const f=INITQ.shift();try{f()}catch(e){console.error(e)}}if(INITQ.length)setTimeout(initDrain,16)}
 [()=>renderHome(),()=>updateRevBadge(),()=>renderStreams(),()=>syncLabels(),()=>renderAllX(),()=>renderModes(),()=>updateStreak(),()=>renderQuick()].forEach(f=>{try{f()}catch(e){console.error(e)}});
-try{const h=location.hash.slice(1),bad=(MODE==="board"&&h[0]==="x")||(MODE!=="board"&&!h);go(GATED()?"gate":!STREAM?"streams":NEEDMODE?"modes":(bad||!h)?(MODE==="board"?"home":"xhome"):h)}catch(e){console.error(e)}
+try{const h=location.hash.slice(1),bad=(MODE==="board"&&h[0]==="x")||(MODE!=="board"&&!h);go(GATED()?"gate":!CLASS?"classes":!STREAM?"streams":NEEDMODE?"modes":(bad||!h)?(MODE==="board"?"home":"xhome"):h)}catch(e){console.error(e)}
 NAVREADY=true;try{updateNavMeta()}catch(e){}
 INITBOOT=false;setTimeout(initDrain,50);
 try{const bt=document.getElementById("fxBoot");if(bt)setTimeout(()=>bt.classList.add("done"),350)}catch(e){}
 document.addEventListener("pointermove",e=>{if(document.documentElement.dataset.skin!=="future"||e.pointerType!=="mouse")return;const el=e.target.closest&&e.target.closest(".card,.qt2,.subcard,.stcard");if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty("--mx",(e.clientX-r.left)+"px");el.style.setProperty("--my",(e.clientY-r.top)+"px")},{passive:true});
 
-;(function(){const ex={go:()=>go,MK:()=>MK,EXSEL:()=>EXSEL,renderAllX:()=>renderAllX,renderMock:()=>renderMock,mockPick:()=>mockPick,mockRows:()=>mockRows,EXAMS:()=>EXAMS,parseNum:()=>parseNum,alertBox:()=>alertBox,STREAM:()=>STREAM,MODE:()=>MODE,KEYS:()=>KEYS,GQ:()=>GQ,BANK:()=>BANK,SUBJ:()=>SUBJ,BANKRAW:()=>BANKRAW,fsData:()=>fsData,ALLCH:()=>ALLCH,modeSubjects:()=>modeSubjects};for(const k in ex){try{Object.defineProperty(window,k,{get:ex[k],configurable:true})}catch(_){}}})();
+;(function(){const ex={go:()=>go,MK:()=>MK,EXSEL:()=>EXSEL,renderAllX:()=>renderAllX,renderMock:()=>renderMock,mockPick:()=>mockPick,mockRows:()=>mockRows,EXAMS:()=>EXAMS,parseNum:()=>parseNum,alertBox:()=>alertBox,STREAM:()=>STREAM,MODE:()=>MODE,KEYS:()=>KEYS,GQ:()=>GQ,BANK:()=>BANK,SUBJ:()=>SUBJ,BANKRAW:()=>BANKRAW,fsData:()=>fsData,ALLCH:()=>ALLCH,modeSubjects:()=>modeSubjects,chTopics:()=>chTopics,chBank:()=>chBank,qTopic:()=>qTopic,JL_M:()=>JL_M,LV:()=>LV,lvPool:()=>lvPool,lvBuild:()=>lvBuild,lvCheck:()=>lvCheck,lvTyped:()=>lvTyped,lvScore:()=>lvScore,lvLevel:()=>lvLevel,lvNums:()=>lvNums,lvIsNum:()=>lvIsNum,lvNumMatch:()=>lvNumMatch,lvStart:()=>lvStart,addMistake:()=>addMistake,lvGenItem:()=>lvGenItem};for(const k in ex){try{Object.defineProperty(window,k,{get:ex[k],configurable:true})}catch(_){}}})();
 };
 window.__APP();

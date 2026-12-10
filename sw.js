@@ -1,7 +1,7 @@
 /* Class 12 Study Hub service worker.
    Online: every file comes fresh from the server, so updates show at once.
    Offline: the last copy saved on this phone is used, so the app still opens. */
-const CACHE = 'bph-v2';
+const CACHE = 'bph-v7';
 const CORE = [
   "./",
   "manifest.json",
@@ -16,6 +16,7 @@ const CORE = [
   "examples.js",
   "topics.js",
   "gen.js",
+  "gen-lower.js",
   "nc-phy.js",
   "nc-chem.js",
   "nc-math.js",
@@ -31,18 +32,23 @@ const CORE = [
   "xs-more.js",
   "xs-bio2.js",
   "c11.js",
+  "c10.js",
+  "c9.js",
+  "c11x.js",
   "apt.js",
   "xs-cuet.js",
   "ncex-math.js",
   "ncex-eng.js",
   "more2.js",
   "ncex-more.js",
+  "ncex-lower.js",
   "repq.js",
   "diagrams.js",
   "view360.js",
   "diagparts.js",
   "hing.js",
   "math.js",
+  "tq.js",
   "auth.js",
   "app.js"
 ];

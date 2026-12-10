@@ -10,7 +10,9 @@ const H=t=>`<span class="msl">${esc(t)}</span>`;
 function close(c,i){let d=0;for(let j=i;j<c.length;j++){if(c[j]==="(")d++;else if(c[j]===")"){d--;if(!d)return j}}return -1}
 const isWord=x=>/[A-Za-zऀ-ॿ]{3,}/.test(x.replace(FN,""));
 let CTX=false;
+const ACCT=new Set(["A/c","a/c","b/d","c/d","b/f","c/f","B/d","C/d","B/f","C/f","P/L","B/S","Dr/Cr"]);
 function skipFrac(n,d){
+  if(ACCT.has(n+"/"+d))return true; /* accounting abbreviations: Cash A/c, Balance b/d */
   if(isWord(n)||isWord(d))return true;
   if(UNITS.has(n)&&UNITS.has(d))return true;
   if(/^\d+$/.test(n)&&/^\d+$/.test(d)&&(!CTX||n.length>3||d.length>3))return true;
@@ -26,7 +28,7 @@ function R(c,sup){
       if(c[i+1]==="("){j=close(c,i+1);if(j>0){inner=c.slice(i+2,j);grp=true}}
       else{let k=i+1;if(c[k]==="−"||c[k]==="-")k++;const st=k;while(k<c.length&&OP.test(c[k])&&c[k]!==".")k++;if(k>st){inner=c.slice(i+1,k);j=k-1}}
       if(inner&&(x==="^"||inner.length<=4)){const r=R(inner,true),tag=x==="^"?"sup":"sub";atom(`<${tag} class="mx">${H(x+(grp?"(":""))}${r.h}${grp?H(")"):""}</${tag}>`,c.slice(i,j+1).join(""));ch=true;i=j+1;continue}}
-    if(OP.test(x)){let j=i;while(j<c.length&&OP.test(c[j]))j++;let k=j;while(k>i+1&&c[k-1]===".")k--;const w=c.slice(i,k).join("");atom(esc(w),w);if(k<j)sg.push({h:c.slice(k,j).join(""),raw:""});i=j;continue}
+    if(OP.test(x)){let j=i;while(j<c.length&&OP.test(c[j]))j++;if(/^\.+$/.test(c.slice(i,j).join(""))){sg.push({h:c.slice(i,j).join(""),raw:""});i=j;continue}let k=j;while(k>i+1&&c[k-1]===".")k--;const w=c.slice(i,k).join("");atom(esc(w),w);if(k<j)sg.push({h:c.slice(k,j).join(""),raw:""});i=j;continue}
     if(x==="/"){sg.push({sl:1,h:"/",raw:"/"});i++;continue}
     sg.push({h:esc(x),raw:x});i++}
   if(!sup){for(let k=1;k<sg.length-1;k++){const s=sg[k];if(!s.sl)continue;const A=sg[k-1],B=sg[k+1];

@@ -102,7 +102,7 @@
     liveKeys().forEach(function (k) { o[k] = localStorage.getItem(k); });
     return o;
   }
-  function hasProgress(o) { o = o || snapshot(); return Object.keys(o).some(function (k) { return k !== "bph_stream" && k !== "bph_days" && k.indexOf("bph_") === 0; }); }
+  function hasProgress(o) { o = o || snapshot(); return Object.keys(o).some(function (k) { return !/^bph_(stream(9|10|11)?|days|class)$/.test(k) && k.indexOf("bph_") === 0; }); }
   function clearLive() {
     liveKeys().forEach(function (k) { localStorage.removeItem(k); });
     var m = window.__MEM || {};
@@ -139,9 +139,10 @@
     if (p.length > 128) throw err("weak", "That password is too long (128 characters at most).");
     if (/^\s|\s$/.test(p)) throw err("weak", "The password can't start or end with a space.");
   }
+  function cleanPw(p) { return String(p == null ? "" : p).replace(/^\s+|\s+$/g, ""); }
   function verify(u, password) {
     var rec = users()[u]; if (!rec) return Promise.resolve(false);
-    return hash(password, rec.salt, rec.iter).then(function (h) { return same(h, rec.hash); });
+    return hash(cleanPw(password), rec.salt, rec.iter).then(function (h) { return same(h, rec.hash); });
   }
 
   var API = {
@@ -149,6 +150,7 @@
     current: current,
     hasProgress: function () { return hasProgress(); },
     count: function () { return Object.keys(users()).length; },
+    list: function () { var all = users(); return Object.keys(all).sort().map(function (u) { return { username: u, name: all[u].name || u }; }); },
     validUser: function (u) { return validUser(norm(u)); },
 
     signUp: function (o) {
@@ -179,9 +181,10 @@
         var u = norm(username);
         if (!u || !password) throw err("empty", "Enter your username and password.");
         if (current()) throw err("busy", "Someone is already logged in. Log out first.");
+        if (!users()[u]) throw err("nouser", "There is no account called \u201c" + u + "\u201d saved in this browser. An account only works in the browser, phone and web address where it was made. Check that, or create the account here.");
         checkLock(u);
         return verify(u, password).then(function (ok) {
-          if (!ok) { throw failErr(u, "Username or password is not correct."); }
+          if (!ok) { throw failErr(u, "That password is not correct. Passwords care about capital letters, so check Caps Lock. Forgot it? Use \u201cForgot password\u201d with your recovery code."); }
           clearFail(u);
           return put("guest", { data: snapshot(), savedAt: Date.now() }).then(function () { return get("u:" + u); }).then(function (p) {
             clearLive(); loadLive(p && p.data); setSession(u); return { username: u };

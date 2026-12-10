@@ -1,34 +1,49 @@
-# Class 12 Study Hub
+# Class 9–12 Study Hub
 
-All-in-one study app for Class 12, for every stream (Science, Commerce, Arts) and every exam:
-CBSE boards, JEE, NEET, NDA, CA Foundation, CUET and CLAT. Notes, NCERT solutions, formula sheets,
-previous-year questions, chapter tests, full papers, mock tests, revision and progress tracking.
+All-in-one study app for CBSE **Classes 9, 10, 11 and 12**. After logging in, a student picks a class,
+then a stream (Classes 11 and 12) and a board or entrance mode (JEE, NEET, NDA, CA, CUET, CLAT).
+
+- **Class 9:** the new 2026-27 NCERT books (Ganita Manjari, Exploration, Understanding Society, Kaveri, Ganga),
+  taught the fun way: a story for every chapter, fun facts, memory tricks, jokes, XP and levels, daily missions,
+  and a quiz battle against Robo.
+- **Class 10:** Maths, Science, Social Science, English and Hindi A or B for the 2027 board exam (Phase 1 from
+  16 February 2027), plus a JEE/NEET foundation challenge.
+- **Class 11:** every stream, with school-exam notes and an early start on JEE, NEET and other entrance exams.
+  Commerce students also get the **Journal Entry Lab** (Practice menu): run a small shop for three months,
+  pass 24 journal entries and watch the ledger and trial balance update.
+- **Class 12:** boards and entrance exams with notes, NCERT, PYQs, papers and mocks.
+- **Level practice** (Practice menu, every class and stream): pick a chapter or a topic, then Easy, Medium or
+  Hard. Each level has 10 questions (MCQ, fill in the blank, one-word, numerical, assertion–reason, short,
+  long and case-based), and every wrong answer adds one more question, up to 10 extra.
 
 Made by **Yash** and **Bhavishya**. The Y and B on the open book in the logo are our initials.
 
 It is a plain static website: no build step and no server code. It can be installed on a phone as an app
 and opens without internet after the first visit.
 
-## Files
+## Folder map
 
-Everything sits in one folder, so it uploads to GitHub in one go (Add file → Upload files → choose your files → Ctrl+A).
-
-| File | What it is |
+| Path | What it is |
 | --- | --- |
 | `index.html` | The page: every screen of the app |
 | `style.css` | All styles (dark neon, light and classic dark looks) |
-| `app.js` | The app's main code |
-| `auth.js` | Student accounts (kept on each device) |
-| `math.js` | Draws formulas as real fractions, powers and roots |
-| other `*.js` | Question banks, notes, NCERT, diagrams and generators; `pdfjs.js` and `pdfjs-worker.js` are the PDF viewer (pdf.js 3.11.174) |
-| `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png` | App icons |
-| `og-image.png` | Picture shown when the link is shared |
-| `mark.svg`, `logo-dark.svg`, `logo-light.svg`, `mark-simple.svg` | Logo files |
-| `01-home.webp` … `06-me.webp` | Screenshots shown when someone installs the app |
-| `manifest.json` | Lets phones install the app |
+| `js/app.js` | The app's main code |
+| `js/auth.js` | Student accounts (kept on each device) |
+| `js/math.js` | Draws formulas as real fractions, powers and roots (leaves accounting short forms like A/c, b/d and c/d as plain text) |
+| `js/*.js` | Question banks, notes, NCERT, diagrams and generators |
+| `js/c9.js`, `js/c10.js`, `js/c11x.js` | Class 9, Class 10 and Class 11 subjects: notes, questions, stories and generators |
+| `js/tq.js` | Topic-wise practice questions for every chapter of Classes 9–12 (10+ per chapter, with Assertion–Reason, 2-mark, 3-mark, long-answer and case-based questions for Class 11 Commerce), and topic lists for Class 12 Commerce, Humanities and CUET subjects |
+| `js/gen-lower.js` | Number-question makers for Level practice: Classes 9–11 Maths, Science, Physics, Chemistry, Accountancy, Economics and Geography, plus Class 12 Accountancy, Economics and Aptitude. Each one makes a fresh question with new numbers every time |
+| `js/ncex-lower.js` | NCERT corner for Classes 9–11: reworded NCERT textbook questions with model answers for every chapter of Classes 10 and 11, and important questions for each chapter of the new Class 9 books |
+| `js/pdfjs.js`, `js/pdfjs-worker.js` | PDF viewer for the paper library (pdf.js 3.11.174) |
+| `` | App icons, favicon and the social share picture |
+| `` | Logo files: `mark.svg`, `logo-dark.svg`, `logo-light.svg` |
+| `` | Screenshots shown when someone installs the app |
+| `manifest.json` | Lets phones install the app (name, icons, colours) |
 | `sw.js` | Makes the app open offline; always fetches fresh files when online |
-| `privacy.html` | Privacy policy |
+| `privacy.html` | Privacy policy (Google Play asks for its link) |
 | `vercel.json` | Security headers for Vercel |
+| `tools/` | `make_sw.py` rewrites `sw.js` if the list of files changes; `build_single_file.py` makes a one-file offline copy |
 
 ## Put it online (GitHub + Vercel)
 

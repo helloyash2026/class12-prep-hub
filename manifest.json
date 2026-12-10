@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Class 12 Study Hub",
+  "name": "Class 9–12 Study Hub",
   "short_name": "Study Hub",
-  "description": "All-in-one Class 12 study hub for every stream: notes, NCERT, previous-year questions, formula sheets, tests and revision for CBSE boards, JEE, NEET, NDA, CA, CUET and CLAT. Made by Yash & Bhavishya.",
+  "description": "All-in-one study hub for CBSE Classes 9, 10, 11 and 12: notes, formula sheets, practice questions, tests and revision for school exams, boards, JEE, NEET, NDA, CA, CUET and CLAT. Class 9 learns with stories and games. Made by Yash & Bhavishya.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
