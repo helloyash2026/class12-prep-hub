@@ -10,6 +10,23 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"></noscript>
 <meta name="description" content="All-in-one study hub for CBSE Classes 9, 10, 11 and 12: chapter notes, formula sheets, practice questions, tests and revision for school exams, boards, JEE, NEET, NDA, CA, CUET and CLAT. Class 9 learns with stories and games.">
 <meta name="theme-color" content="#04060f">
+<link rel="canonical" href="https://class12-prep-hub.vercel.app/">
+<meta name="author" content="Yash &amp; Bhavishya">
+<!-- link preview (WhatsApp, Telegram, Instagram, X): a small JPG so WhatsApp shows the picture -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://class12-prep-hub.vercel.app/">
+<meta property="og:site_name" content="Class 9–12 Study Hub">
+<meta property="og:title" content="Class 9–12 Study Hub">
+<meta property="og:description" content="Notes, practice, tests and revision for CBSE Classes 9 to 12: school exams, boards, JEE, NEET, NDA, CA, CUET and CLAT. Made by Yash &amp; Bhavishya.">
+<meta property="og:image" content="https://class12-prep-hub.vercel.app/og-image.jpg">
+<meta property="og:image:secure_url" content="https://class12-prep-hub.vercel.app/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Study Hub logo with the line: notes, practice, tests and revision for CBSE Classes 9 to 12">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://class12-prep-hub.vercel.app/og-image.jpg">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Study Hub">
@@ -29,15 +46,6 @@
   window.addEventListener("appinstalled",function(){deferred=null;B.installed=true;B._fire()});
 })();
 </script>
-<meta property="og:title" content="Class 9–12 Study Hub">
-<meta property="og:description" content="Notes, practice, tests and revision for CBSE Classes 9 to 12: school exams, boards, JEE, NEET, NDA, CA, CUET and CLAT. Made by Yash &amp; Bhavishya.">
-<meta property="og:image" content="https://class12-prep-hub.vercel.app/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="author" content="Yash &amp; Bhavishya">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2304060f%22/%3E%3Cg transform=%22translate(5.6 4.8) scale(.53)%22%3E%3Cdefs%3E%3ClinearGradient id=%22fl%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%2322E1FF%22/%3E%3Cstop offset=%221%22 stop-color=%22%235AA8FF%22/%3E%3C/linearGradient%3E%0A%3ClinearGradient id=%22fr%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%238F7CFF%22/%3E%3Cstop offset=%221%22 stop-color=%22%23B06CFF%22/%3E%3C/linearGradient%3E%0A%3ClinearGradient id=%22fs%22 x1=%220%22 y1=%221%22 x2=%220%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%2322E1FF%22/%3E%3Cstop offset=%221%22 stop-color=%22%23B06CFF%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M48 31 C38 25.5 24 24.5 10 27.5 V73 C24 70 38 71 48 76.5 Z%22 fill=%22url(%23fl)%22/%3E%3Cpath d=%22M52 31 C62 25.5 76 24.5 90 27.5 V73 C76 70 62 71 52 76.5 Z%22 fill=%22url(%23fr)%22/%3E%3Cpath d=%22M10 73 C24 70 38 71 48 76.5 V81 C38 75.5 24 74.5 10 77.5 Z%22 fill=%22%231597B3%22/%3E%3Cpath d=%22M90 73 C76 70 62 71 52 76.5 V81 C62 75.5 76 74.5 90 77.5 Z%22 fill=%22%236C3FC9%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script>try{var sk=null;try{sk=JSON.parse(localStorage.getItem("bph_skin"))}catch(e){}sk=sk||"future";var r=document.documentElement;if(sk==="future"){r.dataset.skin="future";r.dataset.theme="dark"}else if(sk==="light"||sk==="dark"){r.dataset.theme=sk}}catch(e){}</script>
@@ -87,6 +95,7 @@
       <div class="hs-chips" id="chips"></div>
     </div>
     <div id="instBox" hidden></div>
+    <div id="bkNudge" hidden></div>
     <div id="foundBox" hidden></div>
     <div id="quickBox" class="stack" style="gap:12px"></div>
     <div class="card">
@@ -150,10 +159,11 @@
       <p class="note">Keep every past paper inside this site. Tap <b>＋ Add</b> under a year in the tracker below and choose the paper's PDF (or a clear photo) from your phone. It is saved on this device, so next time just tap <b>📄 Open</b> to solve it here with a timer, mark it solved and note your score. Add the marking scheme too if you have it, so you can check your answers.</p>
       <p class="note">Your files stay only on this device and are not uploaded anywhere. If you clear the browser's data, add them again.</p>
     </div>
+    <div class="card" id="offPapers"></div>
     <div class="card">
       <h2>Past paper tracker</h2>
       <p class="note">Tick a paper when you have solved it in 3 hours and checked it against the marking scheme. There was no regular single board exam in 2021, and 2022 was split into two terms, so those years are left out.</p>
-      <div class="tablewrap"><table class="tracker" id="tracker"></table></div>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Table: scroll sideways to see all of it"><table class="tracker" id="tracker"></table></div>
     </div>
     <div class="card">
       <h2>Board-pattern questions</h2>
@@ -167,7 +177,7 @@
   <section class="sec" id="bank"><div class="stack">
     <div class="pagehead"><div class="eyebrow">Practice</div><h1>Question bank</h1><p>Hand-written questions for every chapter of your CBSE syllabus, plus unlimited generated numericals, each with a worked solution.</p></div>
     <div class="card"><div class="pills" id="bankPills"></div>
-      <h2 style="margin-top:4px">Unlimited practice</h2><p class="note">A fresh question every time, with the working shown: numericals for Physics, Chemistry and Maths; ragas, talas, layakari and theory for Music. Pick a chapter and difficulty.</p><div id="genBox"></div></div>
+      <h2 style="margin-top:4px">Unlimited practice</h2><p class="note" id="gpNote">A fresh question every time, with the working shown: numericals for Physics, Chemistry and Maths; ragas, talas, layakari and theory for Music. Pick a chapter and difficulty.</p><div id="genBox"></div></div>
     <div class="card"><h2>Question list</h2><p class="note">MCQ, Assertion–Reason, short, long and case-based questions with solutions.</p><div class="filters" id="bankFilters"></div><div id="bankSummary"></div></div>
     <div class="qlist" id="bankList"></div>
   </div></section>
@@ -180,7 +190,7 @@
 
   <!-- FULL PAPERS -->
   <section class="sec" id="papers"><div class="stack">
-    <div class="pagehead"><div class="eyebrow">Practice</div><h1>Full papers</h1><p>Ten fixed board-pattern papers for every subject (70 marks for Physics and Chemistry, 80 for Maths and English, 30 for Painting and Music theory) and ten 100-mark papers each for Physics, Chemistry and Maths. Papers go from easy to hard, so you can track your best score on each. For the official papers, use the CBSE sample papers too.</p></div>
+    <div class="pagehead"><div class="eyebrow">Practice</div><h1>Full papers</h1><p id="papersIntro">Ten fixed board-pattern papers for every subject (70 marks for Physics and Chemistry, 80 for Maths and English, 30 for Painting and Music theory) and ten 100-mark papers each for Physics, Chemistry and Maths. Papers go from easy to hard, so you can track your best score on each. For the official papers, use the CBSE sample papers too.</p></div>
     <div class="card"><div class="pills" id="papersPills"></div></div>
     <div id="papersBox" class="stack"></div>
   </div></section>
@@ -204,9 +214,10 @@
       <div class="card"><h2>Weakest chapters</h2><p class="note">Chapters with at least 3 answers, lowest accuracy first. Build a custom test on these.</p><div id="weakList"></div></div>
     </div>
     <div id="insStats" class="stack"></div>
-    <div class="card"><h2>Back up your progress</h2><p class="note">Progress is saved only in this browser. To move it to another phone or laptop, copy the backup code, then paste it into this box there and press Restore.</p>
+    <div class="card"><h2>Back up your progress</h2><p class="note">Progress is saved only in this browser. To move it to another phone or laptop, create and copy the backup code, then paste it into this box there and press Restore. You can combine both devices' progress or replace it. <span id="bkLast2"></span></p>
       <textarea id="bkText" placeholder="Your backup code appears here, or paste one to restore"></textarea>
-      <div class="row" style="margin-top:10px"><button class="btn small" data-bkexport="1">Create backup code</button><button class="btn ghost small" data-bkcopy="1">Copy code</button><button class="btn ghost small" data-bkimport="1">Restore from code</button><span class="note" id="bkMsg" style="margin:0"></span></div>
+      <div class="row" style="margin-top:10px"><button class="btn small" data-bkexport="1">Create backup code</button><button class="btn ghost small" data-bkcopy="1">Copy code</button><button class="btn ghost small" data-bkimport="1">Restore from code</button><span class="note" id="bkMsg" style="margin:0" role="status"></span></div>
+      <div id="bkConfirm2" class="bkconfirm" role="region" aria-label="Confirm restore" hidden></div>
     </div>
   </div></section>
 
@@ -281,22 +292,22 @@
   <section class="sec" id="notes"><div class="stack">
     <div class="pagehead"><div class="eyebrow">Learn</div><h1>Short notes</h1><p>Every chapter of every subject in simple points: definitions, laws, formulas, key facts and summaries. Read one chapter in ten minutes.</p></div>
     <div class="card"><div class="pills" id="notesPills"></div><div id="notesBook" style="margin-top:12px"></div>
-      <div class="row" style="margin-top:12px"><input type="search" id="ntQ" placeholder="Search notes, e.g. Gauss, Nernst, Bayes, Indigo, Bhairav" style="flex:1;min-width:200px" aria-label="Search notes"><span id="notesJump"></span><button class="btn ghost small" data-print="1">Print / save as PDF</button></div></div>
+      <div class="row" style="margin-top:12px"><input type="search" id="ntQ" placeholder="Search notes" style="flex:1;min-width:200px" aria-label="Search notes"><span id="notesJump"></span><button class="btn ghost small" data-print="1">Print / save as PDF</button></div></div>
     <div id="notesBox" class="stack"></div>
   </div></section>
 
   <!-- NCERT CORNER -->
   <section class="sec" id="ncert"><div class="stack">
-    <div class="pagehead"><div class="eyebrow">Learn</div><h1>NCERT corner</h1><p>NCERT textbook questions for every chapter, with full answers explained step by step. Questions are reworded from the book, so match them by topic with your textbook. In Class 12 you can also switch to the old book (it includes removed chapters).</p></div>
+    <div class="pagehead"><div class="eyebrow">Learn</div><h1>NCERT corner</h1><p>NCERT textbook questions for every chapter, with full answers explained step by step. Questions are reworded from the book, so match them by topic with your textbook. <span id="ncOldNote">In Class 12 you can also switch to the old book (it includes removed chapters).</span></p></div>
     <div class="card"><div class="pills" id="ncertPills"></div><div id="ncertBook" style="margin-top:12px"></div></div>
     <div id="ncertBox" class="stack"></div>
   </div></section>
 
   <!-- FORMULA SHEETS -->
   <section class="sec" id="formulas"><div class="stack">
-    <div class="pagehead"><div class="eyebrow">Start here</div><h1>Formula sheets</h1><p>Every important formula, chapter by chapter, plus key facts for English, Painting and Music. Search, star your tricky ones, or hide the answers to test yourself.</p></div>
+    <div class="pagehead"><div class="eyebrow">Start here</div><h1>Formula sheets</h1><p id="fsIntro">Every important formula, chapter by chapter, plus key facts for English, Painting and Music. Search, star your tricky ones, or hide the answers to test yourself.</p></div>
     <div class="card fsctrl"><div class="pills" id="fsPills"></div>
-      <div class="row"><input type="search" id="fsQ" placeholder="Search, e.g. lens, Nernst, Bayes, Jhaptala" style="flex:1;min-width:200px"><label class="tog" for="fsBig"><input type="checkbox" id="fsBig" data-fsopt="big"> Bigger text</label><label class="tog" for="fsHide"><input type="checkbox" id="fsHide" data-fsopt="hide"> Hide to test myself</label><button class="btn ghost small" data-fsstaronly="1">★ Starred only</button><span class="sc" id="fsCount"></span></div>
+      <div class="row"><input type="search" id="fsQ" placeholder="Search formulas" style="flex:1;min-width:200px" aria-label="Search formulas"><label class="tog" for="fsBig"><input type="checkbox" id="fsBig" data-fsopt="big"> Bigger text</label><label class="tog" for="fsHide"><input type="checkbox" id="fsHide" data-fsopt="hide"> Hide to test myself</label><button class="btn ghost small" data-fsstaronly="1">★ Starred only</button><span class="sc" id="fsCount"></span></div>
       <div class="chips2wrap" id="fsChips"></div></div>
     <div id="fsBox" class="fsgrid"></div>
   </div></section>
@@ -315,7 +326,7 @@
 
   <!-- IMPORTANT QS -->
   <section class="sec" id="impq"><div class="stack">
-    <div class="pagehead"><div class="eyebrow">Practice</div><h1>Must-do questions</h1><p>Topics that keep coming up in board papers. Tick each one when you can answer it without looking.</p></div>
+    <div class="pagehead"><div class="eyebrow">Practice</div><h1>Must-do questions</h1><p>Topics that keep coming up in <span id="impqWhere">board papers</span>. Tick each one when you can answer it without looking.</p></div>
     <div class="card"><div class="pills" id="impPills"></div><div id="impBox"></div></div>
   </div></section>
 
@@ -351,7 +362,7 @@
       <li><b>Numericals:</b> write the formula, substitute with units, and box the final answer with its unit. Steps carry marks even if the answer is wrong.</li>
       <li><b>Diagrams:</b> neat, labelled ray diagrams, circuits and cell diagrams earn easy marks. Use a pencil and a ruler.</li>
       <li><b>Chemistry:</b> balance equations and write conditions over the arrow. Name a reaction when it's a named reaction.</li>
-      <li><b>Maths:</b> show every step. Draw the graph for LPP and area questions.</li>
+      <li><b>Maths:</b> show every step.<span id="tipsLPP"> Draw the graph for LPP and area questions.</span></li>
       <li><b>Match length to marks:</b> about 30–50 words for 2 marks, 60–80 for 3 marks, 120–150 for 5 marks.</li>
       <li><b>Attempt every question.</b> There is no negative marking.</li>
       <li>Keep the last 10–15 minutes to check answers and question numbers.</li></ul></div>
@@ -374,59 +385,101 @@ window.__MEM=window.__MEM||{};window.__LS=[];window.__IV=[];
 (function(){const oa=EventTarget.prototype.addEventListener;EventTarget.prototype.addEventListener=function(t,f,o){try{if(window.__trackOn&&(this===document||this===window||this===document.body||(window.MediaQueryList&&this instanceof MediaQueryList)))window.__LS.push([this,t,f,o])}catch(_){}return oa.call(this,t,f,o)};
   const si=window.setInterval.bind(window);window.setInterval=function(){const id=si.apply(null,arguments);window.__IV.push(id);return id}})();
 window.__BOOT=[...document.body.children].filter(e=>e.tagName!=="SCRIPT").map(e=>e.cloneNode(true));window.__HEAD=new Set(document.head.childNodes);
-window.__softReload=function(hash){try{window.__LS.forEach(([t,ty,f,o])=>{try{t.removeEventListener(ty,f,o)}catch(_){}});window.__LS=[];window.__IV.forEach(id=>clearInterval(id));window.__IV=[];
+window.__softReload0=function(hash){try{window.__LS.forEach(([t,ty,f,o])=>{try{t.removeEventListener(ty,f,o)}catch(_){}});window.__LS=[];window.__IV.forEach(id=>clearInterval(id));window.__IV=[];
   [...document.head.childNodes].forEach(n=>{if(!window.__HEAD.has(n))n.remove()});[...document.body.children].forEach(e=>{if(e.tagName!=="SCRIPT")e.remove()});
   const first=document.body.firstChild;window.__BOOT.forEach(e=>document.body.insertBefore(e.cloneNode(true),first));
   if(hash){try{history.replaceState(null,"","#"+hash)}catch(_){}}window.__APP();try{scrollTo(0,0)}catch(_){}}catch(err){console.error(err);try{location.reload()}catch(_){}}};
+/* Before rebuilding, load any data files the (new) class needs. If they can't be downloaded (offline), go back to the class that works. */
+window.__softReload=function(hash){var D=window.__DATA,p=null;try{p=D&&D.ensure()}catch(e){p=null}
+  if(!p){if(D)D.cur=D.cls();window.__softReload0(hash);return}
+  var prev=D.cur;p.then(function(){D.cur=D.cls();D.tellSW();window.__softReload0(hash)},function(){
+    try{var v=JSON.stringify(prev||"");window.__MEM.bph_class=v;try{localStorage.setItem("bph_class",v)}catch(e){}}catch(e){}
+    window.__softReload0();setTimeout(function(){var m="Couldn't download this class's lessons. Check your internet connection, then choose the class again.";try{(typeof window.alertBox==="function"?window.alertBox:alert)(m)}catch(e){}},400)})};
 </script>
-<script src="bank.js"></script>
-<script src="bank-extra.js"></script>
-<script src="music.js"></script>
-<script src="bank-extra2.js"></script>
-<script src="formulas.js"></script>
-<script src="examples.js"></script>
-<script src="topics.js"></script>
-<script src="gen.js"></script>
-<script src="gen-lower.js"></script>
-<script src="nc-phy.js"></script>
-<script src="nc-chem.js"></script>
-<script src="nc-math.js"></script>
-<script src="nc-eng.js"></script>
-<script src="nc-arts.js"></script>
-<script src="ex-phy.js"></script>
-<script src="ex-chem1.js"></script>
-<script src="ex-chem2.js"></script>
-<script src="ex-chem3.js"></script>
-<script src="xs-bio.js"></script>
-<script src="xs-com.js"></script>
-<script src="xs-arts.js"></script>
-<script src="xs-more.js"></script>
-<script src="xs-bio2.js"></script>
-<script src="c11.js"></script>
-<script src="c10.js"></script>
-<script src="c9.js"></script>
-<script src="c11x.js"></script>
-<script src="apt.js"></script>
-<script src="xs-cuet.js"></script>
-<script src="ncex-math.js"></script>
-<script src="ncex-eng.js"></script>
-<script src="more2.js"></script>
-<script src="ncex-more.js"></script>
-<script src="ncex-lower.js"></script>
-<script src="repq.js"></script>
-<script src="diagrams.js"></script>
-<script src="view360.js"></script>
-<script src="diagparts.js"></script>
-<script src="hing.js"></script>
-<script src="math.js"></script>
-<script src="tq.js"></script>
-<script src="auth.js"></script>
+<script type="application/json" id="datamap">[
+["bank.js", "*"],
+["bank-extra.js", "11,12"],
+["music.js", "*"],
+["bank-extra2.js", "11,12"],
+["formulas.js", "*"],
+["formulas-lower.js", "*"],
+["examples.js", "*"],
+["topics.js", "*"],
+["gen.js", "*"],
+["gen-lower.js", "*"],
+["nc-phy.js", "*"],
+["nc-chem.js", "11,12"],
+["nc-math.js", "11,12"],
+["nc-eng.js", "11,12"],
+["nc-arts.js", "11,12"],
+["ex-phy.js", "*"],
+["ex-chem1.js", "11,12"],
+["ex-chem2.js", "11,12"],
+["ex-chem3.js", "11,12"],
+["xs-bio.js", "*"],
+["xs-com.js", "11,12"],
+["xs-arts.js", "11,12"],
+["xs-more.js", "*"],
+["xs-bio2.js", "11,12"],
+["c11.js", "*"],
+["c10.js", "10"],
+["c9.js", "9"],
+["c11x.js", "11,12"],
+["apt.js", "11,12"],
+["xs-cuet.js", "11,12"],
+["ncex-math.js", "11,12"],
+["ncex-eng.js", "11,12"],
+["more2.js", "11,12"],
+["ncex-more.js", "11,12"],
+["ncex-9.js", "9"],
+["ncex-10.js", "10"],
+["ncex-11.js", "11,12"],
+["repq.js", "11,12"],
+["diagrams.js", "11,12"],
+["view360.js", "11,12"],
+["diagparts.js", "11,12"],
+["hing.js", "11,12"],
+["hing-9.js", "9"],
+["hing-10.js", "10"],
+["hing-11.js", "11,12"],
+["math.js", "*"],
+["tq-9.js", "9"],
+["tq-10.js", "10"],
+["tq-11.js", "11,12"],
+["tq-12.js", "11,12"],
+["tq2-9.js", "9"],
+["tq2-10.js", "10"],
+["tq2-11.js", "11,12"],
+["tq2-12.js", "11,12"],
+["auth.js", "*"]
+]</script>
+<script>
+/* Data loader: only the files for the student's class are loaded ("*" = every class), instead of every class's data on every visit.
+   Files are written in this order, so each question keeps the same id. Switching class loads the missing files first (see __softReload). */
+(function(){var map=JSON.parse(document.getElementById("datamap").textContent),D=window.__DATA={map:map,loaded:{}};
+  D.cls=function(){var g=function(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}if(v==null&&window.__MEM&&k in window.__MEM)v=window.__MEM[k];try{return v!=null?JSON.parse(v):null}catch(e){return null}};
+    var c=g("bph_class");c=c==null?"":String(c);if(["9","10","11","12"].indexOf(c)<0)c=g("bph_stream")?"12":"";return c};
+  D.need=function(c){return map.filter(function(r){return r[1]==="*"||(c&&(","+r[1]+",").indexOf(","+c+",")>=0)}).map(function(r){return r[0]})};
+  D.files=function(){return Object.keys(D.loaded)};
+  D.tellSW=function(){try{var sw=navigator.serviceWorker;if(sw&&sw.controller)sw.controller.postMessage({type:"cache",files:D.files()})}catch(e){}};
+  D.cur=D.cls();D.need(D.cur).forEach(function(f){D.loaded[f]=1;document.write('<script src="'+f+'"><\/script>')});
+  D.ensure=function(){var miss=D.need(D.cls()).filter(function(f){return !D.loaded[f]});if(!miss.length)return null;
+    return new Promise(function(res,rej){var left=miss.length,bad=null;miss.forEach(function(f){var el=document.createElement("script");el.src=f;el.async=false;
+      el.onload=function(){D.loaded[f]=1;if(!--left){bad?rej(bad):res()}};el.onerror=function(){bad=bad||f;if(!--left)rej(bad)};document.head.appendChild(el)})})};
+})();
+</script>
 <script src="app.js"></script>
 <script>
+/* Hindi (Devanagari) text is marked lang="hi", so phone screen readers read it with a Hindi voice instead of an English one. */
+(function(){try{var DEV=/[\u0900-\u097F]/g,LAT=/[A-Za-z]/g,SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,NOSCRIPT:1,svg:1,SVG:1};
+  function fix(t){var s=t.nodeValue;if(!s||s.length<3)return;var d=(s.match(DEV)||[]).length;if(d<3||d<(s.match(LAT)||[]).length)return;var p=t.parentElement;if(!p||SKIP[p.tagName]||p.hasAttribute("lang"))return;var up=p.parentElement&&p.parentElement.closest("[lang]");if(up&&up!==document.documentElement&&up.getAttribute("lang")==="hi")return;p.setAttribute("lang","hi")}
+  function mark(root){if(!root)return;if(root.nodeType===3){fix(root);return}if(root.nodeType!==1||SKIP[root.tagName])return;
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:function(n){return n.nodeType===3?NodeFilter.FILTER_ACCEPT:(SKIP[n.tagName]?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_SKIP)}}),n;while((n=w.nextNode()))fix(n)}
+  mark(document.body);new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==="characterData")fix(m.target);else for(var j=0;j<m.addedNodes.length;j++)mark(m.addedNodes[j])}}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}})();
 /* Install support: lets phones add the app to the home screen and open it offline. Skipped inside embeds and saved files. */
 (function(){try{if(!("serviceWorker" in navigator)||window.top!==window)return;
   var h=location.hostname;if(location.protocol!=="https:"&&h!=="localhost"&&h!=="127.0.0.1")return;
-  window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}})();
+  window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(){return navigator.serviceWorker.ready}).then(function(r){var D=window.__DATA;if(D&&r.active)r.active.postMessage({type:"cache",files:D.files()})}).catch(function(){})})}catch(e){}})();
 </script>
 </body>
 </html>

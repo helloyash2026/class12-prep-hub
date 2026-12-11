@@ -30,20 +30,23 @@ and opens without internet after the first visit.
 | `js/app.js` | The app's main code |
 | `js/auth.js` | Student accounts (kept on each device) |
 | `js/math.js` | Draws formulas as real fractions, powers and roots (leaves accounting short forms like A/c, b/d and c/d as plain text) |
-| `js/*.js` | Question banks, notes, NCERT, diagrams and generators |
+| `js/*.js` | Question banks, notes, NCERT, diagrams and generators. `index.html` holds a list of them (the "data map") with the classes that need each file, so a student's phone downloads only the files for their own class |
 | `js/c9.js`, `js/c10.js`, `js/c11x.js` | Class 9, Class 10 and Class 11 subjects: notes, questions, stories and generators |
-| `js/tq.js` | Topic-wise practice questions for every chapter of Classes 9–12 (10+ per chapter, with Assertion–Reason, 2-mark, 3-mark, long-answer and case-based questions for Class 11 Commerce), and topic lists for Class 12 Commerce, Humanities and CUET subjects |
+| `js/tq-9.js` … `js/tq-12.js` | Topic-wise practice questions, one file per class (10+ per chapter, with Assertion–Reason, 2-mark, 3-mark, long-answer and case-based questions). `tq-12.js` also has the entrance-exam extras (reasoning, quant, GK, law) and the Class 12 topic lists |
+| `js/tq2-9.js` … `js/tq2-12.js` | More practice questions for chapters that had few, one file per class: every chapter without a number-question maker has at least 20 questions. They only add questions, so saved progress and bookmarks keep working |
+| `js/formulas-lower.js` | Chapter-wise formula and key-fact sheets for Class 9 and 10 Maths, Science and Social Science, and grammar and writing sheets for English and Hindi |
+| `js/hing-9.js`, `js/hing-10.js`, `js/hing-11.js` | "Hinglish mein samjho" explanations for Classes 9, 10 and 11, one file per class: a short Roman-Hinglish summary of every chapter in every subject except Hindi (Hindi notes are already in Hindi). Class 12 has its own in `js/hing.js` |
 | `js/gen-lower.js` | Number-question makers for Level practice: Classes 9–11 Maths, Science, Physics, Chemistry, Accountancy, Economics and Geography, plus Class 12 Accountancy, Economics and Aptitude. Each one makes a fresh question with new numbers every time |
-| `js/ncex-lower.js` | NCERT corner for Classes 9–11: reworded NCERT textbook questions with model answers for every chapter of Classes 10 and 11, and important questions for each chapter of the new Class 9 books |
+| `js/ncex-9.js`, `js/ncex-10.js`, `js/ncex-11.js` | NCERT corner for Classes 9–11, one file per class: reworded NCERT textbook questions with model answers for every chapter of Classes 10 and 11, and important questions for each chapter of the new Class 9 books |
 | `js/pdfjs.js`, `js/pdfjs-worker.js` | PDF viewer for the paper library (pdf.js 3.11.174) |
-| `` | App icons, favicon and the social share picture |
-| `` | Logo files: `mark.svg`, `logo-dark.svg`, `logo-light.svg` |
-| `` | Screenshots shown when someone installs the app |
+| `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-32.png`, `og-image.jpg` | App icons, favicon and the link-preview picture `og-image.jpg` (1200×630, about 100 KB: WhatsApp only shows small pictures) |
+| `mark.svg`, `mark-simple.svg`, `logo-dark.svg`, `logo-light.svg` | Logo files: `mark.svg`, `logo-dark.svg`, `logo-light.svg` |
+| `01-home.webp` … `06-me.webp` | Screenshots shown when someone installs the app |
 | `manifest.json` | Lets phones install the app (name, icons, colours) |
-| `sw.js` | Makes the app open offline; always fetches fresh files when online |
+| `sw.js` | Makes the app open offline; always fetches fresh files when online. It saves the files every class needs when installed, and the files of the student's own class as soon as the page tells it which ones those are |
 | `privacy.html` | Privacy policy (Google Play asks for its link) |
 | `vercel.json` | Security headers for Vercel |
-| `tools/` | `make_sw.py` rewrites `sw.js` if the list of files changes; `build_single_file.py` makes a one-file offline copy |
+| `tools/` | `make_sw.py` rewrites `sw.js` if the list of files changes (it reads the data map in `index.html`); `build_single_file.py` makes a one-file offline copy with every class inside |
 
 ## Put it online (GitHub + Vercel)
 
@@ -68,3 +71,10 @@ Keep the signing key file and its passwords private: never put them in this repo
 
 No keys are needed. If cloud accounts are added later, secret keys go only into
 Vercel → Project → Settings → Environment Variables, never into any file here.
+
+## Adding a new data file
+
+Add the file to the data map near the end of `index.html` (the `<script type="application/json" id="datamap">` list):
+`["my-file.js", "*"]` for every class, or `["my-file.js", "10"]` / `["my-file.js", "11,12"]` for some classes.
+Keep the order: a file that adds questions to a subject must come after the file that creates that subject,
+so question numbers (ids) never change. Then run `python3 tools/make_sw.py .` to refresh `sw.js`.

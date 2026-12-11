@@ -1,61 +1,35 @@
 /* Class 12 Study Hub service worker.
    Online: every file comes fresh from the server, so updates show at once.
    Offline: the last copy saved on this phone is used, so the app still opens. */
-const CACHE = 'bph-v7';
+const CACHE = 'bph-v8';
 const CORE = [
   "./",
   "manifest.json",
   "icon-192.png",
   "icon-512.png",
   "style.css",
+  "'+f+'",
+  "app.js",
   "bank.js",
-  "bank-extra.js",
   "music.js",
-  "bank-extra2.js",
   "formulas.js",
+  "formulas-lower.js",
   "examples.js",
   "topics.js",
   "gen.js",
   "gen-lower.js",
   "nc-phy.js",
-  "nc-chem.js",
-  "nc-math.js",
-  "nc-eng.js",
-  "nc-arts.js",
   "ex-phy.js",
-  "ex-chem1.js",
-  "ex-chem2.js",
-  "ex-chem3.js",
   "xs-bio.js",
-  "xs-com.js",
-  "xs-arts.js",
   "xs-more.js",
-  "xs-bio2.js",
   "c11.js",
-  "c10.js",
-  "c9.js",
-  "c11x.js",
-  "apt.js",
-  "xs-cuet.js",
-  "ncex-math.js",
-  "ncex-eng.js",
-  "more2.js",
-  "ncex-more.js",
-  "ncex-lower.js",
-  "repq.js",
-  "diagrams.js",
-  "view360.js",
-  "diagparts.js",
-  "hing.js",
   "math.js",
-  "tq.js",
-  "auth.js",
-  "app.js"
+  "auth.js"
 ];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE)
-    .then((c) => Promise.all(CORE.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => null))))
+    .then((c) => Promise.all(CORE.map((u) => c.add(new Request(u, { cache: 'no-cache' })).catch(() => null))))
     .then(() => self.skipWaiting()));
 });
 
@@ -63,6 +37,15 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
     .then((keys) => Promise.all(keys.filter((k) => k.startsWith('bph-') && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
+});
+
+// the page lists the data files its class uses; keep them for offline use (only plain .js names from this site)
+self.addEventListener('message', (e) => {
+  const d = e.data || {};
+  if (d.type !== 'cache' || !Array.isArray(d.files)) return;
+  const files = d.files.filter((f) => typeof f === 'string' && /^(js\/)?[a-z0-9-]+\.js$/.test(f)).slice(0, 120);
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(files.map((u) => c.match(u)
+    .then((hit) => hit || c.add(new Request(u, { cache: 'no-cache' })).catch(() => null))))));
 });
 
 const OFFLINE_PAGE = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title>' +
