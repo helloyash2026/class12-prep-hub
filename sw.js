@@ -1,14 +1,13 @@
 /* Class 12 Study Hub service worker.
    Online: every file comes fresh from the server, so updates show at once.
    Offline: the last copy saved on this phone is used, so the app still opens. */
-const CACHE = 'bph-v8';
+const CACHE = 'bph-v9';
 const CORE = [
   "./",
   "manifest.json",
   "icon-192.png",
   "icon-512.png",
   "style.css",
-  "'+f+'",
   "app.js",
   "bank.js",
   "music.js",
@@ -56,7 +55,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin || url.pathname.endsWith('/sw.js')) return;
+  if (url.origin !== self.location.origin || url.pathname.endsWith('/sw.js') || url.pathname.startsWith('/api/')) return;  // AI answers always come live from the server
   const nav = req.mode === 'navigate';
   const home = nav && (url.pathname === '/' || url.pathname === '/index.html');
   const key = home ? './' : req;

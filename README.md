@@ -15,11 +15,15 @@ then a stream (Classes 11 and 12) and a board or entrance mode (JEE, NEET, NDA, 
 - **Level practice** (Practice menu, every class and stream): pick a chapter or a topic, then Easy, Medium or
   Hard. Each level has 10 questions (MCQ, fill in the blank, one-word, numerical, assertion–reason, short,
   long and case-based), and every wrong answer adds one more question, up to 10 extra.
+- **AI Saathi** (Learn menu, and a button under every answer): ask a doubt, get any question explained,
+  get a written answer checked with marks, or make a study plan. Free, 20 questions a day per phone, answers in
+  Hinglish, English or Hindi. It needs a one-time setup (see "AI Saathi setup" below); until then it says "coming soon".
 
 Made by **Yash** and **Bhavishya**. The Y and B on the open book in the logo are our initials.
 
-It is a plain static website: no build step and no server code. It can be installed on a phone as an app
-and opens without internet after the first visit.
+It is a static website with no build step. The only server code is `api/ai.js`, a small Vercel function used by
+AI Saathi. It can be installed on a phone as an app and opens without internet after the first visit (AI Saathi
+needs internet).
 
 ## Folder map
 
@@ -46,11 +50,13 @@ and opens without internet after the first visit.
 | `sw.js` | Makes the app open offline; always fetches fresh files when online. It saves the files every class needs when installed, and the files of the student's own class as soon as the page tells it which ones those are |
 | `privacy.html` | Privacy policy (Google Play asks for its link) |
 | `vercel.json` | Security headers for Vercel |
+| `api/ai.js` | AI Saathi's server part (a Vercel function at `/api/ai`). It sends a student's question to Cloudflare Workers AI and returns the answer. The Cloudflare key is read from Vercel's Environment Variables, never from a file. Nothing a student sends is saved or logged. Must stay inside an `api` folder |
 | `tools/` | `make_sw.py` rewrites `sw.js` if the list of files changes (it reads the data map in `index.html`); `build_single_file.py` makes a one-file offline copy with every class inside |
 
 ## Put it online (GitHub + Vercel)
 
-1. Upload everything in this folder to your GitHub repository (folders included).
+1. Upload everything in this folder to your GitHub repository (folders included). The `api` folder must stay
+   a folder named `api` (see "Uploading api/ai.js" below if your upload drops folders).
 2. On vercel.com choose **Add New → Project**, pick the repository and press **Deploy**.
    Framework preset: **Other**. Build command and output directory: leave empty.
 3. Every time new files are pushed to the repository, Vercel publishes them automatically.
@@ -67,10 +73,48 @@ Its download includes `assetlinks.json`: put it in this repository at `.well-kno
 SHA-256 fingerprint from Play Console → App integrity → App signing key certificate.
 Keep the signing key file and its passwords private: never put them in this repository.
 
+## AI Saathi setup (free, about 10 minutes, once)
+
+AI Saathi uses Cloudflare Workers AI on its **free plan**: 10,000 "Neurons" a day, about 300–500 answers in total
+for all students together. When they run out, AI Saathi says so and starts again at 5:30 AM India time (00:00 UTC).
+On the free plan nothing can ever be charged: just never upgrade to "Workers Paid". The model is Google's Gemma 4
+(Apache 2.0 licence). Cloudflare does not keep the questions and does not use them to train AI models.
+
+1. **An adult (parent or teacher) makes the Cloudflare account** at dash.cloudflare.com/sign-up. Cloudflare's
+   services are not meant for people under 18. No card is needed. Keep the account on the Free plan.
+2. In the Cloudflare dashboard open **Workers AI** → **Use REST API** and copy the **Account ID**.
+3. On the same page choose **Create a Workers AI API Token** → **Create API Token** → **Copy API Token**.
+   This token can only use Workers AI. Never paste it in a chat, a file, GitHub or WhatsApp.
+4. Vercel → your project → **Settings → Environment Variables**. Add two variables (Production and Preview):
+   - `CF_ACCOUNT_ID` = the Account ID
+   - `CF_API_TOKEN` = the token
+5. Vercel → **Deployments** → ⋯ next to the newest one → **Redeploy**. (New variables only work after a redeploy.)
+6. Open the site's **AI Saathi** page (`/#ai`). It should say **AI chalu hai**.
+   - "jald aa raha hai": a variable is missing, or you did not redeploy, or `api/ai.js` was not uploaded.
+   - "code: key": the Account ID or token is wrong. Copy them again (no spaces).
+   - Answers often say "der laga di": Vercel → Settings → Functions → turn **Fluid compute** on.
+
+Optional variables: `AI_OFF` = `1` switches AI Saathi off at once (redeploy after adding it).
+`AI_MODEL` uses another Cloudflare model, for example `@cf/openai/gpt-oss-20b` (the code already falls back to
+it by itself if Gemma 4 ever stops being available).
+
+What the app does to keep it safe for students: a one-time note with a tick before first use; 20 questions a day
+per phone; every answer is labelled AI and says to check with NCERT; phone numbers and email addresses are blocked
+before sending; study-only rules for the AI; a caring reply with the Tele-MANAS helpline (14416) if a student
+writes about hurting themselves; nothing is saved.
+
+## Uploading api/ai.js
+
+Vercel only runs `ai.js` when it is inside a folder named `api`. If you upload with "choose your files", the
+folder is skipped. Then add it by hand once: on GitHub open your repository → **Add file → Create new file** →
+type `api/ai.js` as the name (typing the `/` makes the folder) → paste the whole text of `ai.js` → **Commit**.
+On a computer you can also drag the `api` folder onto GitHub's **Upload files** page.
+
 ## Secrets
 
-No keys are needed. If cloud accounts are added later, secret keys go only into
-Vercel → Project → Settings → Environment Variables, never into any file here.
+The only secret is the Cloudflare token for AI Saathi. It goes only into
+Vercel → Project → Settings → Environment Variables (`CF_API_TOKEN`), never into any file here.
+If cloud accounts are added later, their secret keys go there too.
 
 ## Adding a new data file
 

@@ -192,17 +192,17 @@ const NAV=(()=>{const MODEX=(STREAM&&STREAM.mode&&STREAM.mode!=="board")?STREAM.
   const subs=KEYS.filter(k=>SUBJ[k]).map(k=>[k,SUBJ[k].name]);
   if(MODEX!=="board"){const nm={jee:"JEE",neet:"NEET",nda:"NDA",ca:"CA Foundation",cuet:"CUET",clat:"CLAT"}[MODEX],hasRep=CLS==="12"&&["jee","neet","nda"].includes(MODEX),hasRq=CLS==="12"&&["jee","neet","nda","cuet"].includes(MODEX);
     return [["Home",[["xhome","Overview"],["myplan","My study plan"]],"home"],
-      ["Learn",[["notes","Short notes"],["ncert","NCERT corner"],["formulas","Formula sheets"],...(["jee","neet"].includes(MODEX)&&CLS==="12"?[["diagrams","Diagram practice"]]:[]),...(["nda","clat","cuet"].includes(MODEX)?[["gk","GK & current affairs"]]:[]),...subs],"learn"],
+      ["Learn",[["ai","AI Saathi"],["notes","Short notes"],["ncert","NCERT corner"],["formulas","Formula sheets"],...(["jee","neet"].includes(MODEX)&&CLS==="12"?[["diagrams","Diagram practice"]]:[]),...(["nda","clat","cuet"].includes(MODEX)?[["gk","GK & current affairs"]]:[]),...subs],"learn"],
       ["Practice",[["xdaily","Daily practice"],...(hasRq?[["repq","Repeated questions (10 yrs)"]]:[]),...(hasRep?[["xtopics","Topics asked again"]]:[]),["xchap","Chapter practice"],["level","Level practice"],["xmock","Mock tests"],...(hasRep?[["xpredict","Predicted paper"]]:[]),["xpast","Papers by year"]],"practice"],
       ["Revise",[["due","Due today"],["mistakes","Revision list"],["hy","High-yield revision"],["flash","Flashcards"],["saved","Saved & doubts"],["weak","Weak chapters"]],"revise"],
       ["Me",[["report","Report card"],["corner","Study corner"],["focus","Focus timer"],["fun","Fun zone"],["relax","Mind relax"],["examinfo",nm+" exam info"],["about","About this app"],["skills","Education skills"],["links",nm+" official links"],acct],"me"]]}
   return [["Home",[["home","Dashboard"],...(CLS==="9"?[["fun","Masti zone 🎮"]]:[]),["planner","Today's plan"],["myplan","My study plan"]],"home"],
-    ["Learn",[...subs,["notes","Short notes"],["ncert","NCERT corner"],["formulas","Formula sheets"],...(KEYS.some(k=>["bio","phy","chem"].includes(k))?[["diagrams","Diagram practice"]]:[])],"learn"],
+    ["Learn",[...subs,["ai","AI Saathi"],["notes","Short notes"],["ncert","NCERT corner"],["formulas","Formula sheets"],...(KEYS.some(k=>["bio","phy","chem"].includes(k))?[["diagrams","Diagram practice"]]:[])],"learn"],
     ["Practice",[["bank","Question bank"],["impq","Must-do questions"],...(CLS==="12"?[["repq","Repeated questions (10 yrs)"]]:[]),["quiz","Quick quiz"],["level","Level practice"],...(KEYS.some(k=>k==="acc11"||k==="acc")?[["jlab","Journal Entry Lab"]]:[]),["builder","Chapter & unit tests"],["papers",CLS==="10"||CLS==="12"?"Full board papers":"Full practice papers"],...(CLS==="12"?[["pyq","Board past papers"],["pract","Practicals & projects"]]:[])],"practice"],
     ["Revise",[["due","Due today"],["mistakes","Revision list"],["hy","High-yield revision"],["flash","Flashcards"],["saved","Saved & doubts"],["weak","Weak chapters"]],"revise"],
     ["Me",[["report","Report card"],["stats","My stats"],["corner","Study corner"],["focus","Focus timer"],...(CLS==="9"?[]:[["fun","Fun zone"]]),["relax","Mind relax"],["examinfo","Exam info"],["about","About this app"],["tips","Exam-day tips"],["skills","Education skills"],["links","Board official links"],["classes","Change class"],acct],"me"]]})();
 /* one-line detail under every menu item */
-const NAVDESC={classes:"Class 9, 10, 11 or 12",home:"Countdown, progress, focus",planner:"What to study today",myplan:"Week-by-week plan to exam day",due:"Spaced revision",
+const NAVDESC={ai:"Doubts, explanations, answer check",classes:"Class 9, 10, 11 or 12",home:"Countdown, progress, focus",planner:"What to study today",myplan:"Week-by-week plan to exam day",due:"Spaced revision",
   notes:"Chapter summaries",ncert:"Textbook exercises, solved",formulas:"Every chapter, one sheet",hy:"Last-minute essentials",flash:"Flip and recall",diagrams:"Labelled, with 360° view",
   bank:"All questions by chapter",impq:"Most important to practise",repq:"Asked again and again",quiz:"10 quick questions",level:"Easy, medium, hard · 10 each",jlab:"Run a shop, pass every entry",
   builder:"Pick chapters, timed test",papers:"3-hour CBSE pattern",pyq:"Past papers library",pract:"Labs, viva, project dates",
@@ -218,11 +218,12 @@ function navMeta(id){try{
   if(id==="bank"){const n=BANK.filter(x=>KEYS.includes(x.s)).length;return n?`${n}+ questions by chapter`:NAVDESC.bank}
   if(id==="xmock"){const E=EXAMS[CUREX()];return E&&E.papers?`${E.papers.length} full timed papers`:NAVDESC.xmock}
   if(id==="account"){const c=window.BPHAuth&&BPHAuth.available()&&BPHAuth.current();return c?"@"+c.username:NAVDESC.account}
+  if(id==="ai"){if(aiOn())return `Ask doubts · ${aiLeft()} of ${AI_DAY} left today`;const w=AIS.st&&AIS.st.why;if(w==="setup")return "Coming soon";if(w==="notsite")return "Works on the website";}
 }catch(e){}return NAVDESC[id]||""}
 function updateNavMeta(){document.querySelectorAll(".meta[data-meta]").forEach(el=>{const t=navMeta(el.dataset.meta);if(el.textContent!==t)el.textContent=t})}
 
 const PAGEGROUP={};NAV.forEach(([g,items])=>items.forEach(([id,l])=>PAGEGROUP[id]=[g,l]));
-const ICONS={classes:"M12 4L2 9l10 5 10-5z M6 11v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5 M22 9v6",examinfo:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 11v5.5 M12 7.6v.2",about:"M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h9 M9 8h5",due:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7v5l3 2",hy:"M13 2L4 14h7l-1 8 9-12h-7z",pract:"M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3 M7.5 15h9",account:"M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6",fun:"M8 12h4 M10 10v4 M15 11h.01 M17 13h.01 M7 7h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6H10A4 4 0 0 1 3 13v-2a4 4 0 0 1 4-4z",relax:"M12 21c-5-3-8-7-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 4-3 8-8 11z",skills:"M12 3L2 8l10 5 10-5z M6 10v5c3 2 9 2 12 0v-5",repq:"M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z",myplan:"M4 5h16v15H4z M4 9h16 M8 3v4 M16 3v4 M8 13h3 M8 16h6",report:"M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5",diagrams:"M4 4h7v7H4z M13 13h7v7h-7z M11 7.5h4.5V13",links:"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",flash:"M4 6h12v12H4z M8 3h12v12",saved:"M6 3h12v18l-6-4-6 4z",weak:"M3 3v18h18 M7 14l4-4 3 3 5-6",gk:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18",xhome:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",xdaily:"M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5",xmock:"M9 3h6v3H9z M6 5h12v16H6z M9 11h6 M9 15h4",xpredict:"M3 17l6-6 4 4 8-8 M15 7h6v6",xtopics:"M4 12a8 8 0 1 0 3-6.2 M4 4v5h5",xchap:"M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z M20 5h-6",xpast:"M12 8v4l3 2 M3 12a9 9 0 1 0 3-6.7 M3 4v4h4",com:"M4 20V10 M10 20V4 M16 20v-7 M22 20H2",arts:"M4 20c4 0 6-2 6-5s2-4 4-4 6 1 6-4-5-4-8-4S4 6 4 12z",mistakes:"M4 4h16v16H4z M8 9l3 3 5-5",jeeadv:"M12 3l8 4.5v9L12 21l-8-4.5v-9z",jee:"M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5",neet:"M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z",nda:"M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z",mock:"M9 3h6v3H9z M6 5h12v16H6z M9 11h6 M9 15h4",streams:"M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",notes:"M5 3h11l3 3v15H5z M8 9h8 M8 13h8 M8 17h5",ncert:"M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z M20 5h-6a3 3 0 0 0-3 3 M20 5v13h-6",planner:"M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5 M9 15l2 2 4-4",home:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",help:"M4 5h16v11H9l-5 4z M8 9h8 M8 12h5",formulas:"M6 3h12v18H6z M9 7h6 M9 11h6 M9 15h4",corner:"M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z",plan:"M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5",bank:"M4 7l8-4 8 4-8 4z M4 12l8 4 8-4 M4 17l8 4 8-4",builder:"M10 6h10 M10 12h10 M10 18h10 M4 6l1.5 1.5L8 5 M4 12l1.5 1.5L8 11 M4 18l1.5 1.5L8 17",papers:"M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5",quiz:"M13 2L4 14h7l-1 8 9-12h-7z",pyq:"M12 7v5l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3 4v4h4",tests:"M12 9v4l2 2 M9 2h6 M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z",impq:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",mistakes:"M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7",stats:"M5 20V11 M12 20V4 M19 20v-7",focus:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",tips:"M4 20l4-1 11-11-3-3L5 16z M14 6l3 3"};
+const ICONS={ai:"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z",classes:"M12 4L2 9l10 5 10-5z M6 11v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5 M22 9v6",examinfo:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 11v5.5 M12 7.6v.2",about:"M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h9 M9 8h5",due:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7v5l3 2",hy:"M13 2L4 14h7l-1 8 9-12h-7z",pract:"M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3 M7.5 15h9",account:"M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6",fun:"M8 12h4 M10 10v4 M15 11h.01 M17 13h.01 M7 7h10a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6H10A4 4 0 0 1 3 13v-2a4 4 0 0 1 4-4z",relax:"M12 21c-5-3-8-7-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 4-3 8-8 11z",skills:"M12 3L2 8l10 5 10-5z M6 10v5c3 2 9 2 12 0v-5",repq:"M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z",myplan:"M4 5h16v15H4z M4 9h16 M8 3v4 M16 3v4 M8 13h3 M8 16h6",report:"M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5",diagrams:"M4 4h7v7H4z M13 13h7v7h-7z M11 7.5h4.5V13",links:"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",flash:"M4 6h12v12H4z M8 3h12v12",saved:"M6 3h12v18l-6-4-6 4z",weak:"M3 3v18h18 M7 14l4-4 3 3 5-6",gk:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18",xhome:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",xdaily:"M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5",xmock:"M9 3h6v3H9z M6 5h12v16H6z M9 11h6 M9 15h4",xpredict:"M3 17l6-6 4 4 8-8 M15 7h6v6",xtopics:"M4 12a8 8 0 1 0 3-6.2 M4 4v5h5",xchap:"M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z M20 5h-6",xpast:"M12 8v4l3 2 M3 12a9 9 0 1 0 3-6.7 M3 4v4h4",com:"M4 20V10 M10 20V4 M16 20v-7 M22 20H2",arts:"M4 20c4 0 6-2 6-5s2-4 4-4 6 1 6-4-5-4-8-4S4 6 4 12z",mistakes:"M4 4h16v16H4z M8 9l3 3 5-5",jeeadv:"M12 3l8 4.5v9L12 21l-8-4.5v-9z",jee:"M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5",neet:"M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z",nda:"M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z",mock:"M9 3h6v3H9z M6 5h12v16H6z M9 11h6 M9 15h4",streams:"M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",notes:"M5 3h11l3 3v15H5z M8 9h8 M8 13h8 M8 17h5",ncert:"M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z M20 5h-6a3 3 0 0 0-3 3 M20 5v13h-6",planner:"M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5 M9 15l2 2 4-4",home:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",help:"M4 5h16v11H9l-5 4z M8 9h8 M8 12h5",formulas:"M6 3h12v18H6z M9 7h6 M9 11h6 M9 15h4",corner:"M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z",plan:"M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5",bank:"M4 7l8-4 8 4-8 4z M4 12l8 4 8-4 M4 17l8 4 8-4",builder:"M10 6h10 M10 12h10 M10 18h10 M4 6l1.5 1.5L8 5 M4 12l1.5 1.5L8 11 M4 18l1.5 1.5L8 17",papers:"M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5",quiz:"M13 2L4 14h7l-1 8 9-12h-7z",pyq:"M12 7v5l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3 4v4h4",tests:"M12 9v4l2 2 M9 2h6 M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z",impq:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",mistakes:"M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7",stats:"M5 20V11 M12 20V4 M19 20v-7",focus:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",tips:"M4 20l4-1 11-11-3-3L5 16z M14 6l3 3"};
 ICONS.jlab="M5 3h14v18H5z M9 3v18 M12 8h4 M12 12h4 M12 16h2";
 ICONS.level="M4 20V14h4v6 M10 20V9h4v11 M16 20V4h4v16 M3 20h18";
 const icon=id=>ICONS[id]?`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[id]}"/></svg>`:`<span class="dot"></span>`;
@@ -371,7 +372,7 @@ function go(id){if(typeof INITQ!=="undefined"&&INITQ&&INITQ.length&&!(INITBOOT&&
   try{const show=!["home","xhome","streams","gate","learn","practice","revise","me"].includes(id);document.querySelectorAll(".backbtn").forEach(b=>{b.hidden=!show})}catch(e){}
   document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===id));
   if(id==="learn") renderLearn(); if(id==="practice") renderPracticeHub(); if(id==="revise") renderRevise(); if(id==="me") renderMe();
-  if(id==="stats") renderStats(); if(id==="mistakes") renderMistakes(); if(id==="gate") renderGate(); if(id==="streams") streamHello(); if(id==="home") renderHome(); if(id==="account") renderAccount(); if(id==="due") renderDue(); if(id==="hy") renderHY(); if(id==="pract") renderPract(); if(id==="builder") renderBuilder(); if(id==="papers") renderPapers(); if(id==="formulas") renderFormulas(); if(id==="corner") renderCorner(); if(id==="planner") renderPlanner(); if(id==="streams") renderStreams(); if(id==="classes") renderClasses(); if(id[0]==="x"&&id.length>2) renderX(id); if(id==="modes") renderModes(); if(id==="flash") renderFlash(); if(id==="saved") renderSaved(); if(id==="weak") renderWeak(); if(id==="weak"||id==="stats") renderInsights(id); if(id==="mistakes") renderInsights("rev"); if(id==="gk") renderGK(); if(id==="links") renderLinks(); if(id==="repq") renderRepq(); if(id==="fun") renderFun(); if(id==="jlab") renderJlab(); if(id==="level") renderLevel(); if(id==="relax") renderRelax(); if(id==="skills") renderSkills(); if(id==="myplan") renderMyPlan(); if(id==="report") renderReport(); if(id==="diagrams") renderDiagrams(); if(id==="mock") renderMock(); if(id==="notes") renderNotes(); if(id==="ncert") renderNcert(); if(id==="examinfo") renderExamInfo(); if(id==="about") renderAbout(); if(id==="pretest") renderPretest(); if(id==="chapter") renderChapter();
+  if(id==="stats") renderStats(); if(id==="mistakes") renderMistakes(); if(id==="gate") renderGate(); if(id==="streams") streamHello(); if(id==="home") renderHome(); if(id==="account") renderAccount(); if(id==="due") renderDue(); if(id==="hy") renderHY(); if(id==="pract") renderPract(); if(id==="builder") renderBuilder(); if(id==="papers") renderPapers(); if(id==="formulas") renderFormulas(); if(id==="corner") renderCorner(); if(id==="planner") renderPlanner(); if(id==="streams") renderStreams(); if(id==="classes") renderClasses(); if(id[0]==="x"&&id.length>2) renderX(id); if(id==="modes") renderModes(); if(id==="flash") renderFlash(); if(id==="saved") renderSaved(); if(id==="ai") renderAI(); if(id==="weak") renderWeak(); if(id==="weak"||id==="stats") renderInsights(id); if(id==="mistakes") renderInsights("rev"); if(id==="gk") renderGK(); if(id==="links") renderLinks(); if(id==="repq") renderRepq(); if(id==="fun") renderFun(); if(id==="jlab") renderJlab(); if(id==="level") renderLevel(); if(id==="relax") renderRelax(); if(id==="skills") renderSkills(); if(id==="myplan") renderMyPlan(); if(id==="report") renderReport(); if(id==="diagrams") renderDiagrams(); if(id==="mock") renderMock(); if(id==="notes") renderNotes(); if(id==="ncert") renderNcert(); if(id==="examinfo") renderExamInfo(); if(id==="about") renderAbout(); if(id==="pretest") renderPretest(); if(id==="chapter") renderChapter();
   if((id==="home"||id==="xhome")&&window.__WELCOME){const w=window.__WELCOME;window.__WELCOME=null;try{sessionStorage.removeItem("bph_welcome")}catch(e){}setTimeout(()=>{try{showWelcome(w)}catch(e){}},400)}
   if(NAVREADY)try{updateNavMeta()}catch(e){}
   try{secMark(id)}catch(e){}try{countUp(document.getElementById(id))}catch(e){}
@@ -388,7 +389,7 @@ function daysTo(s){if(!dates[s])return null;const t=new Date();t.setHours(0,0,0,
 function pills(id,key){const list=(key==="fs"&&MODE!=="board")?modeSubjects():KEYS;if(key==="fs"&&!list.includes(cur.fs))cur.fs=list[0];document.getElementById(id).innerHTML=list.map(s=>`<button class="pill ${cur[key]===s?"on":""}" style="--c:${C(s)}" data-pill="${key}" data-s="${s}">${SUBJ[s].name}</button>`).join("")}
 
 /* ---------- DASHBOARD ---------- */
-function renderHome(){{const hl=document.getElementById("helloLine");if(hl)hl.innerHTML=helloHTML();}try{renderMasti()}catch(e){}try{renderFound()}catch(e){}{const eb=document.getElementById("heroEb");if(eb)eb.textContent="CBSE "+CLSNAME()+" · "+{"9":"Masti mode","10":"Board 2027 · Phase 1 from 16 Feb","11":"School exams","12":"Boards 2027"}[CLS];}try{renderInstall()}catch(e){}try{renderBkNudge()}catch(e){}
+function renderHome(){{const hl=document.getElementById("helloLine");if(hl)hl.innerHTML=helloHTML();}try{renderMasti()}catch(e){}try{renderFound()}catch(e){}{const eb=document.getElementById("heroEb");if(eb)eb.textContent="CBSE "+CLSNAME()+" · "+{"9":"Masti mode","10":"Board 2027 · Phase 1 from 16 Feb","11":"School exams","12":"Boards 2027"}[CLS];}try{renderInstall()}catch(e){}try{renderBkNudge()}catch(e){}try{renderAIHome()}catch(e){}
   const up=KEYS.filter(s=>daysTo(s)!==null&&daysTo(s)>=0).sort((a,b)=>daysTo(a)-daysTo(b));
   const n=up.length?daysTo(up[0]):null;
   {const hn=document.getElementById("heroN");hn.textContent=n===null?"—":n;if(n!==null){hn.dataset.count=n;countUp(hn.parentNode)}}document.getElementById("heroN").hidden=n===null;
@@ -426,7 +427,7 @@ function renderAbout(){const box=document.getElementById("about");if(!box)return
   box.innerHTML=`<div class="stack"><div class="pagehead"><div class="eyebrow">Help</div><h1>About this app</h1><p>Class 9–12 Study Hub keeps school, board and entrance-exam preparation for Classes 9, 10, 11 and 12 in one place: notes, practice, tests, revision and progress. You are in <b>${CLSNAME()}</b>.</p></div>
   <div class="card"><h2>Use it every day in 3 steps</h2><ol class="steps"><li><b>Open Home.</b> See the days left and a short list for today.</li><li><b>Finish the Today list.</b> Revise what is due, study one chapter, practise questions.</li><li><b>Take a timed test every week.</b> Wrong answers go to your Revision list and come back on a schedule in Due today.</li></ol></div>
   <div class="card"><h2>Where to find things</h2><p class="note">The app has 5 sections: <b>Home</b>, <b>Learn</b>, <b>Practice</b>, <b>Revise</b> and <b>Me</b>. On a phone they are the buttons at the bottom of the screen; on a computer they are on the left. Tap <b>All</b> at the top of a phone screen to see every page.</p>${groups.map(([g,items])=>`<h3 class="ab-g">${g}</h3><div class="ab-list">${items.map(([id,l])=>`<button class="ab-i" data-go="${id}">${icon(id)}<span><b>${l}</b><small>${NAVDESC[id]||(SUBJ[id]?"Chapters, notes and tests":"")}</small></span></button>`).join("")}</div>`).join("")}</div>
-  <div class="card"><h2>Your data</h2><ul><li>Your progress is saved in this browser on this device. Nothing is uploaded.</li><li>With an account, each person on a shared device keeps separate progress. <button class="linkbtn" data-go="account">My account</button></li><li>To move progress to another phone or laptop, use the backup code in <button class="linkbtn" data-go="stats">My stats</button>.</li><li>Page descriptions show the first time you open a page. After that, tap <b>ⓘ About this page</b> to see them again.</li>${/^https?:$/.test(location.protocol)?`<li>Read the full <a href="privacy.html">privacy policy</a>.</li>`:""}</ul></div>
+  <div class="card"><h2>Your data</h2><ul><li>Your progress is saved in this browser on this device. Nothing is uploaded. Only the questions you choose to send to AI Saathi go to the AI service, to get an answer; they are not saved.</li><li>With an account, each person on a shared device keeps separate progress. <button class="linkbtn" data-go="account">My account</button></li><li>To move progress to another phone or laptop, use the backup code in <button class="linkbtn" data-go="stats">My stats</button>.</li><li>Page descriptions show the first time you open a page. After that, tap <b>ⓘ About this page</b> to see them again.</li>${/^https?:$/.test(location.protocol)?`<li>Read the full <a href="privacy.html">privacy policy</a>.</li>`:""}</ul></div>
   <div class="card ab-made"><div class="ab-logo">${logoSVG("ab",72)}</div><div><h2>Who made this</h2><p>Class 9–12 Study Hub was made by <b>Yash</b> and <b>Bhavishya</b>. The <b>Y</b> and <b>B</b> on the open book in the logo stand for their names.</p></div></div>
   <div class="card"><h2>Change class, stream or exam</h2><div class="row"><button class="btn ghost small" data-go="classes">Change class</button>${CLS==="9"?"":`<button class="btn ghost small" data-go="streams">${CLS==="10"?"Hindi course":"Change stream"}</button>`}${CLS==="9"||CLS==="10"?"":`<button class="btn ghost small" data-go="modes">Board or entrance exam</button>`}</div></div></div>`}
 function preTest(o){PRE=o;go("pretest")}
@@ -1574,8 +1575,8 @@ function renderFlash(){const box=document.getElementById("flashBox");if(!box)ret
 let qnotes=store.get("bph_qnotes",{}),doubts=store.get("bph_doubts",[]),SVS="all";
 function renderSaved(){const box=document.getElementById("savedBox");if(!box)return;const ids=Object.keys(bst).filter(id=>bst[id]&&bst[id].bm),items=ids.map(id=>{try{return getItem(id)}catch(e){return null}}).filter(Boolean),subs=[...new Set(items.map(x=>x.s))].filter(k=>SUBJ[k]);
   const list=items.filter(x=>SVS==="all"||x.s===SVS);
-  box.innerHTML=`<div class="card"><h2>My doubts</h2><p class="note" style="margin-top:0">Write down anything you didn't understand. Ask a teacher or friend, then tick it when it's clear.</p><div class="row"><input id="dbtIn" type="text" placeholder="e.g. Why is the C–X bond in haloarenes stronger?" style="flex:1;min-width:200px" aria-label="New doubt"><button class="btn small" data-dbtadd="1">Add doubt</button></div>
-   ${doubts.length?`<ul class="dbtlist">${doubts.map((x,i)=>`<li class="${x.ok?"done":""}"><label for="dbt-${i}"><input type="checkbox" id="dbt-${i}" data-dbtok="${i}" ${x.ok?"checked":""}> <span>${x.t.replace(/</g,"&lt;")}</span></label><small class="note">${new Date(x.at).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</small><button class="mini" data-dbtdel="${i}" aria-label="Delete doubt">Delete</button></li>`).join("")}</ul>`:""}</div>
+  box.innerHTML=`<div class="card"><h2>My doubts</h2><p class="note" style="margin-top:0">Write down anything you didn't understand. Ask a teacher or friend${aiOn()?", or AI Saathi":""}, then tick it when it's clear.</p><div class="row"><input id="dbtIn" type="text" placeholder="e.g. Why is the C–X bond in haloarenes stronger?" style="flex:1;min-width:200px" aria-label="New doubt"><button class="btn small" data-dbtadd="1">Add doubt</button></div>
+   ${doubts.length?`<ul class="dbtlist">${doubts.map((x,i)=>`<li class="${x.ok?"done":""}"><label for="dbt-${i}"><input type="checkbox" id="dbt-${i}" data-dbtok="${i}" ${x.ok?"checked":""}> <span>${x.t.replace(/</g,"&lt;")}</span></label><small class="note">${new Date(x.at).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</small>${aiOn()&&!x.ok?`<button class="mini" data-aidbt="${i}"><span aria-hidden="true">✨</span> AI se poochho</button>`:""}<button class="mini" data-dbtdel="${i}" aria-label="Delete doubt">Delete</button></li>`).join("")}</ul>`:""}</div>
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Saved questions (${items.length})</h2><button class="btn ghost small" data-print="1">Print / save as PDF</button></div><p class="note">Tap ☆ on any question in the Question bank or in a test result to save it here. Add your own note to each one.</p>
    ${subs.length>1?`<div class="pills">${[["all","All"],...subs.map(k=>[k,SUBJ[k].name])].map(([k,n])=>`<button class="pill ${SVS===k?"on":""}" style="--c:${k==="all"?"var(--ink)":C(k)}" data-svs="${k}">${n}</button>`).join("")}</div>`:""}
    <div class="qlist">${list.length?list.map(x=>qCard(x,"saved")+`<label class="qnote" for="qn-${x.id.replace(/\W/g,"")}">My note<textarea id="qn-${x.id.replace(/\W/g,"")}" data-qnote="${x.id}" rows="2" placeholder="Write a hint, the mistake you made, or a doubt">${(qnotes[x.id]||"").replace(/</g,"&lt;")}</textarea></label>`).join(""):`<div class="empty">No saved questions yet.</div>`}</div></div>`}
@@ -1663,7 +1664,7 @@ let BKPEND=null;
 /* Moving progress between devices, without any server.
    Combine: keeps everything from both devices (ticks, scores, study days, logs); device settings and this phone's paper files stay as they are.
    Codes: "SH2." + compressed data (much shorter to paste in WhatsApp); old plain codes still restore. */
-const BK_LOCAL=new Set(["bph_class","bph_stream","bph_stream9","bph_stream10","bph_stream11","bph_plhours","bph_hyset","bph_ncst","bph_lastch","bph_fstar_v2","bph_libidx","bph_bkat","bph_bksnooze"]);
+const BK_LOCAL=new Set(["bph_class","bph_stream","bph_stream9","bph_stream10","bph_stream11","bph_plhours","bph_hyset","bph_ncst","bph_lastch","bph_fstar_v2","bph_libidx","bph_bkat","bph_bksnooze","bph_aiok","bph_aiday","bph_ailang","bph_aitab"]);
 function bkId(x){return x&&typeof x==="object"&&!Array.isArray(x)&&typeof x.at==="number"?"at:"+x.at+"|"+String(x.t||x.k||x.title||x.pid||""):JSON.stringify(x)}
 function bkMergeVal(a,b){if(a===undefined||a===null)return b;if(b===undefined||b===null)return a;
   if(Array.isArray(a)&&Array.isArray(b)){
@@ -2673,6 +2674,235 @@ function ncIntoBank(){if(ncIntoBank.done)return;ncIntoBank.done=true;const seen=
       it.ex.concat(it.iq).filter(x=>!x.old).forEach(x=>{const q=lvFromNc(s,g,x);if(!q)return;const z=lvNz(q.q);if(!z||seen.has(z))return;seen.add(z);BANK.push(q);if(!BYID[q.id])BYID[q.id]=q;n++})})});
   if(n){CHBK={};LVP={};for(const k in SEEDCACHE)delete SEEDCACHE[k]}return n}
 try{ncIntoBank()}catch(e){console.error(e)}
+/* ---------- AI SAATHI: AI study helper ----------
+   The app asks /api/ai on the website. That small server function holds the AI key; the app never sees it.
+   Rules kept here: one-time note + tick before first use, 20 questions a day per phone, every answer labelled AI,
+   nothing the student asks is saved (only the day's count is kept on this phone). */
+const AI_DAY=20,AI_NOTE=1;
+try{window.__AIMO&&window.__AIMO.disconnect()}catch(e){}window.__AIMO=null;
+const AIS={st:null,pend:null,n:0,info:{},res:{},lm:{},after:{},busy:{},mine:{},form:{},pre:{},ctl:null,stop:false,raf:0,was:null,tab:store.get("bph_aitab","doubt")};
+if(!["doubt","explain","check","plan"].includes(AIS.tab))AIS.tab="doubt";
+const AITABS=[["doubt","Doubt poochho"],["explain","Question samjhao"],["check","Mera answer check karo"],["plan","Study plan banao"]];
+const aiOn=()=>!!(AIS.st&&AIS.st.on);
+const aiOK=()=>{const c=store.get("bph_aiok",null);return !!(c&&c.v===AI_NOTE)};
+const aiUsed=()=>{const u=store.get("bph_aiday",null);return u&&u.d===dateKey(new Date())?(+u.n||0):0};
+const aiLeft=()=>Math.max(0,AI_DAY-aiUsed());
+const aiLang=()=>{const l=store.get("bph_ailang","hinglish");return ["hinglish","english","hindi"].includes(l)?l:"hinglish"};
+const aiVercel=()=>{const h=location.hostname;return h===MAINHOST||/\.vercel\.app$/.test(h)||h==="localhost"||h==="127.0.0.1"};
+const aiT=el=>el?String(el.textContent||"").replace(/\s+/g," ").trim():"";
+function aiHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function aiSetSt(st,keep){st.t=Date.now();AIS.st=st;if(!keep)try{sessionStorage.setItem("bph_aist",JSON.stringify(st))}catch(e){}return st}
+/* is the AI set up and working? asks the website once, then remembers for 10 minutes (1 minute if it was off) */
+function aiStatus(force){const done=st=>{aiAfter();return st};
+  if(!/^https?:$/.test(location.protocol))return Promise.resolve(done(aiSetSt({on:false,why:"notsite"},1)));
+  const fresh=s=>s&&s.t&&Date.now()-s.t<(s.on?6e5:6e4);
+  if(!force&&fresh(AIS.st))return Promise.resolve(done(AIS.st));
+  if(!force&&!AIS.st){try{const c=JSON.parse(sessionStorage.getItem("bph_aist")||"null");if(c&&typeof c==="object"&&fresh(c)){AIS.st=c;return Promise.resolve(done(c))}}catch(e){}}
+  if(navigator.onLine===false)return Promise.resolve(done(aiOn()?AIS.st:aiSetSt({on:false,why:"offline"},1)));
+  if(AIS.pend)return AIS.pend;
+  const v=aiVercel();
+  AIS.pend=fetch("/api/ai",{cache:"no-store",headers:{Accept:"application/json"}}).then(r=>{
+      if(!/json/.test(r.headers.get("content-type")||""))return {on:false,why:v?"setup":"notsite"};
+      return r.json().then(j=>j&&typeof j==="object"?{on:!!j.on,why:j.on?"":String(j.why||"down"),model:String(j.model||"").slice(0,40)}:{on:false,why:"down"},()=>({on:false,why:v?"down":"notsite"}))},
+    ()=>({on:false,why:navigator.onLine===false?"offline":v?"down":"notsite"}))
+    .then(st=>{AIS.pend=null;return done(aiSetSt(st,st.why==="offline"))});
+  return AIS.pend}
+/* after the status is known: menu text, home card, the AI page, buttons under answers */
+function aiAfter(){const on=aiOn(),ch=AIS.was!==on;AIS.was=on;try{updateNavMeta()}catch(e){}try{renderAIHome()}catch(e){}
+  const p=curPage();if(p==="ai")renderAI0();else if(p==="saved"&&ch)try{renderSaved()}catch(e){}if(on){aiWatch();aiScanSoon()}}
+/* answers on every page get "AI se samjho" (and "Mera answer check karo" for written answers) */
+const AISKIP=new Set(["fun","relax","gate","ai","focus","classes","streams","modes","account"]);
+function aiWatch(){if(window.__AIMO||!aiOn())return;const m=document.querySelector("main")||document.body;try{window.__AIMO=new MutationObserver(aiScanSoon);window.__AIMO.observe(m,{childList:true,subtree:true})}catch(e){}}
+function aiScanSoon(){if(AIS.raf||!aiOn())return;AIS.raf=requestAnimationFrame(()=>{AIS.raf=0;try{aiScan()}catch(e){}})}
+function aiScan(){if(!aiOn())return;const sec=document.querySelector(".sec.on");if(!sec||AISKIP.has(sec.id))return;
+  sec.querySelectorAll(".ans:not([data-aix])").forEach(a=>{a.setAttribute("data-aix","1");if(a.closest(".aiout"))return;const inf=aiInfo(a);if(!inf)return;
+    const n=++AIS.n;AIS.info[n]=inf;const row=document.createElement("div");row.className="airow";
+    row.innerHTML=`<button type="button" class="aibtn" data-aiexp="${n}"><span aria-hidden="true">✨</span> AI se samjho</button>${inf.mc?"":`<button type="button" class="aibtn ghost" data-aichk="${n}"><span aria-hidden="true">✍️</span> Mera answer check karo</button>`}`;
+    const out=document.createElement("div");out.className="aiout";out.id="aio-"+n;out.dataset.aikey=inf.key;out.setAttribute("aria-live","polite");
+    a.after(row,out);const r=AIS.res[inf.key];if(r)out.innerHTML=aiAnsHTML(r,inf.key,n)})}
+/* the question that belongs to an answer box, read from the page itself */
+function aiInfo(a){let box=a.parentElement,qt=null;
+  for(let i=0;i<6&&box&&!box.classList.contains("sec");i++,box=box.parentElement){
+    const qs=[...box.querySelectorAll(".qt")].filter(q=>!q.contains(a)&&(q.compareDocumentPosition(a)&4));
+    if(qs.length){qt=qs[qs.length-1];break}
+    if(box.classList.contains("card"))break}
+  if(!qt)return null;
+  const unit=qt.closest(".q,.ncq,.ovq,.duecardq")||box,q=aiT(qt),ans=aiT(a);
+  if(q.length<4||!ans)return null;
+  const strip=t=>t.replace(/^[A-F][.)]\s*/,""),os=[...unit.querySelectorAll(".opt")],w=unit.querySelector(".opt.wrong"),rt=unit.querySelector(".opt.right");
+  const tags=[...unit.querySelectorAll(".qhead .tag")].map(aiT).filter(t=>t&&!/^(Got it|Revise again|Generated|Answered wrong|NCERT|Old book)$/i.test(t));
+  const sm=aiT(unit.querySelector(".selfmark")),mk=/(\d+)\s*marks?\b/i.exec(tags.join(" "))||/out of (\d+)/i.exec(sm);
+  const ta=[...unit.querySelectorAll("textarea")].find(t=>!t.hasAttribute("data-qnote"));
+  const sec=document.querySelector(".sec.on"),inCh=sec&&sec.id==="chapter"&&CHS&&SUBJ[CHS.s],sk=sec&&SUBJ[sec.id]?sec.id:inCh?CHS.s:"";
+  return {key:aiHash(q+"\n"+ans),q,ans:(rt?`Correct option: ${aiT(rt)}\n`:"")+ans,mc:os.length>0,opts:os.map(o=>strip(aiT(o))).slice(0,6),picked:w?strip(aiT(w)):"",tags:tags.join(" · ").slice(0,200),marks:mk?Math.min(10,+mk[1]):0,ta:ta||null,
+    subj:sk?SUBJ[sk].name:"",chap:inCh&&CHAP[CHS.s]?String(CHAP[CHS.s][+CHS.g]||""):""}}
+/* checks before anything is sent (the server checks the same again) */
+const AIPII=[/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i,/(?:\+?91[\s-]?|\b0)?\b[6-9]\d{4}[\s-]?\d{5}\b/,/\b\d{4}\s\d{4}\s\d{4}\b/];
+const AISAD=[/\bkill(ing)? my ?self\b/,/\bend(ing)? my life\b/,/\b(want|wanna|wish) to die\b/,/\bself[\s-]?harm/,/\b(hurt|cut)(ting)? my ?self\b/,/\bmarn[ae] chaht[ai]\b/,/\bmar ja+n[ae] chaht[ai]\b/,/\bmar ja+u+n?\b/,/\bjee?na nahi+ chaht[ai]\b/,/\b(zindagi|life) khatam kar/,/\bkhud ko khatam\b/,/\bkhud ?kushi\b/,/\baa?tma?hatya\b/,/\bsuicide kar/,/आत्महत्या/,/खुदकुशी/,/मरना चाहत/,/जीना नहीं चाहत/,/मर जाना चाहत/];
+const aiSad=t=>{const s=String(t).toLowerCase();return AISAD.some(r=>r.test(s))||(/\bsuicide\b/.test(s)&&/\b(i|i'm|im|me|my|myself|main|mai|mein|mujhe|mujh|mera|meri)\b|मैं|मुझे|मेरा|मेरी/.test(s))};
+const aiPII=t=>AIPII.some(r=>r.test(String(t)));
+const AICARE="Lagta hai tum abhi kaafi mushkil waqt se guzar rahe ho. Tum akele nahi ho, aur madad maangna bilkul theek hai.\n- Abhi kisi bharose wale insaan se baat karo: mummy-papa, koi teacher, ya koi dost.\n- Tele-MANAS par free mein, 24 ghante, apni bhasha mein baat kar sakte ho: **14416** ya **1-800-891-4416**.\n- Agar turant khatra lag raha hai, to **112** par call karo.\nJab thoda behtar lage, padhai mein main yahin hoon.";
+const AIWHY={setup:"AI abhi chalu nahi hua hai. App banane wale ise set up kar rahe hain.",paused:"AI Saathi abhi kuch der ke liye band hai.",
+  notsite:`AI sirf website par chalta hai: <a href="https://${MAINHOST}/#ai" target="_blank" rel="noopener">${MAINHOST}</a>`,offline:"Internet nahi hai. AI ke liye internet chahiye; baaki app bina internet ke chalta rahega.",
+  quota:"Aaj ka free AI khatam ho gaya (sab students ka mila ke). Kal subah 5:30 baje se phir chalega.",busy:"AI abhi busy hai. Ek minute baad phir try karo.",
+  rate:"Bahut jaldi-jaldi sawaal aa rahe hain. Ek minute ruk kar try karo.",slow:"AI ne jawab dene mein bahut der laga di. Phir try karo.",down:"AI service abhi nahi mil rahi. Thodi der baad try karo.",
+  key:"AI se jud nahi paa rahe. App banane walon ko bata do (code: key).",model:"AI model abhi nahi mil raha. App banane walon ko bata do (code: model).",
+  limit:`Aaj ke ${AI_DAY} sawaal ho gaye. Kal phir poochna! Tab tak notes aur practice karte raho.`,pii:"Isme phone number ya email jaisa kuch dikh raha hai. Apni personal details mat bhejo; hata kar phir try karo.",
+  toolong:"Ye bahut lamba hai. Thoda chhota karke bhejo.",empty:"AI ne khaali jawab diya. Phir try karo.",bad:"Ye bhej nahi paaye. Thoda badal kar phir try karo.",stopped:"Ruk gaya. Jab chaho phir poochho.",origin:"Ye request website se nahi aayi. Page reload karke try karo."};
+function aiMsgHTML(why,again){const re=["busy","slow","down","empty","rate","stopped","bad"].includes(why)&&again!=null;return `<div class="aierr" role="alert"><span>${AIWHY[why]||AIWHY.down}</span>${re?` <button type="button" class="mini" data-aiagain="${again}">Phir try karo</button>`:""}</div>`}
+/* AI text -> safe HTML: paragraphs, "- " lists, numbered lists and **bold** only */
+function aiFmt(t){const inl=s=>s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"$1").replace(/^([A-Z][A-Za-z0-9 ()/'’.-]{1,38}:)(\s|$)/,"<b>$1</b>$2");
+  let h="",list=null;const close=()=>{if(list){h+=`</${list}>`;list=null}};
+  escH(t).split("\n").forEach(l=>{const s=l.trim();let m;if(!s){close();return}
+    if((m=/^[-*•]\s+(.*)$/.exec(s))){if(list!=="ul"){close();h+="<ul>";list="ul"}h+=`<li>${inl(m[1])}</li>`;return}
+    if((m=/^(\d{1,2})[.)]\s+(.*)$/.exec(s))){if(list!=="ol"){close();h+=`<ol start="${m[1]}">`;list="ol"}h+=`<li>${inl(m[2])}</li>`;return}
+    close();if((m=/^#{1,4}\s+(.*)$/.exec(s))){h+=`<p class="aih"><b>${inl(m[1])}</b></p>`;return}h+=/^marks\s*:/i.test(s)?`<p data-nomath>${inl(s)}</p>`:`<p>${inl(s)}</p>`});
+  close();return h}
+function aiAnsHTML(r,key,again){
+  if(r.care)return `<div class="aians aicare"><div class="aihead"><span class="aibadge care">Madad</span><small>Tum akele nahi ho</small></div><div class="aibody">${aiFmt(r.text)}</div></div>`;
+  return `<div class="aians"><div class="aihead"><span class="aibadge"><span aria-hidden="true">✨</span> AI</span><small>AI ka jawab${r.model?" · "+escH(r.model):""} · galti ho sakti hai, NCERT se milao</small></div><div class="aibody">${aiFmt(r.text)}</div>
+  <div class="row aifoot"><button type="button" class="mini" data-aicopy="${escH(key)}">Copy</button>${again!=null?`<button type="button" class="mini" data-aiagain="${again}">Phir se poochho</button>`:""}<small class="note" data-nomath>Aaj bache: <b data-aileft>${aiLeft()}</b>/${AI_DAY}</small></div></div>`}
+const aiLoadHTML=()=>`<div class="aiload" role="status"><span class="aispin" aria-hidden="true"></span><span>AI soch raha hai…</span> <button type="button" class="mini" data-aistop="1">Ruko</button></div>`;
+function aiConsentHTML(ctx){return `<div class="aicons" role="group" aria-labelledby="aicn-${ctx}"><h3 id="aicn-${ctx}"><span aria-hidden="true">✨</span> AI Saathi use karne se pehle</h3><ul>
+  <li>Aapka sawaal jawab banane ke liye <b>Cloudflare</b> ki AI service ko bheja jaata hai. Hum ise kahin save nahi karte. Cloudflare bhi ise save nahi karta aur AI sikhane (training) mein use nahi karta.</li>
+  <li><b>Apna naam, phone number, email, address ya school ka naam mat likho.</b></li>
+  <li>AI galti kar sakta hai. Zaroori baatein NCERT book ya teacher se milao.</li>
+  <li>Ek phone par roz ${AI_DAY} sawaal free.</li>
+  <li>18 saal se kam ho? Ghar par bata do ki tum padhai mein AI ki madad le rahe ho.</li></ul>
+  <label class="aitick" for="aick-${ctx}"><input type="checkbox" id="aick-${ctx}" data-aitick="${ctx}"> Maine padh liya aur samajh liya</label>
+  <div class="row"><button type="button" class="btn small" data-aiagree="${ctx}" disabled>AI chalu karo</button>${/^https?:$/.test(location.protocol)?`<a href="privacy.html#ai" target="_blank" rel="noopener">Privacy policy</a>`:""}</div></div>`}
+function aiAgree(ctx){const t=document.getElementById("aick-"+ctx);if(!t||!t.checked){alertBox("Pehle tick karo.");return}
+  store.set("bph_aiok",{v:AI_NOTE,at:Date.now()});const f=AIS.after[ctx];delete AIS.after[ctx];if(f)f();else if(curPage()==="ai")renderAI0()}
+/* status, note, daily limit: true when a question may be sent now */
+function aiGate(out,ctx,next){
+  if(!aiOn()){out.innerHTML=aiMsgHTML(AIS.st?AIS.st.why:"down");return false}
+  if(!aiOK()){AIS.after[ctx]=next;out.innerHTML=`<div class="aians">${aiConsentHTML(ctx)}</div>`;return false}
+  if(navigator.onLine===false){out.innerHTML=aiMsgHTML("offline");return false}
+  if(aiLeft()<=0){out.innerHTML=aiMsgHTML("limit");return false}
+  return true}
+async function aiSend(body){const ctl=new AbortController();AIS.ctl=ctl;AIS.stop=false;const tm=setTimeout(()=>{try{ctl.abort()}catch(e){}},45000);
+  try{const r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body),signal:ctl.signal,cache:"no-store"});
+    let j=null;try{j=await r.json()}catch(e){}
+    if(!j||typeof j!=="object")return {ok:false,why:r.status===404?"setup":r.status===504?"slow":"down"};
+    if(!r.ok||!j.ok)return {ok:false,why:String(j.why||"down")};
+    return {ok:true,text:String(j.text||""),model:String(j.model||"").slice(0,40),care:!!j.care}}
+  catch(e){return {ok:false,why:e&&e.name==="AbortError"?(AIS.stop?"stopped":"slow"):(navigator.onLine===false?"offline":"down")}}
+  finally{clearTimeout(tm);if(AIS.ctl===ctl)AIS.ctl=null}}
+const aiOut=(out,key)=>out&&out.isConnected?out:document.querySelector(`.aiout[data-aikey="${key}"]`)||out;
+async function aiAsk(out,key,body,again,typed){
+  if(typed.some(aiSad)){AIS.res[key]={care:true,text:AICARE};out.innerHTML=aiAnsHTML(AIS.res[key],key,again);return}
+  if(typed.some(aiPII)){out.innerHTML=aiMsgHTML("pii");return}
+  if(AIS.busy[key])return;AIS.busy[key]=1;AIS.lm[key]=body.mode;out.innerHTML=aiLoadHTML();
+  const r=await aiSend(Object.assign({cls:CLS,lang:aiLang()},body));AIS.busy[key]=0;out=aiOut(out,key);
+  if(r.ok&&r.text){if(!r.care){const u=aiUsed()+1;store.set("bph_aiday",{d:dateKey(new Date()),n:u})}
+    AIS.res[key]={text:r.text,model:r.model,care:r.care};out.innerHTML=aiAnsHTML(AIS.res[key],key,again);
+    document.querySelectorAll("[data-aileft]").forEach(x=>{x.textContent=String(aiLeft())});try{updateNavMeta();renderAIHome()}catch(e){}return}
+  if(["quota","setup","key","model","paused"].includes(r.why)){aiSetSt({on:false,why:r.why});try{updateNavMeta();renderAIHome()}catch(e){}}
+  out.innerHTML=aiMsgHTML(r.ok?"empty":r.why,again)}
+/* inline buttons under answers */
+function aiInline(n,mode){const inf=AIS.info[n],out=document.getElementById("aio-"+n);if(!inf||!out)return;
+  if(!aiGate(out,"i"+n,()=>aiInline(n,mode)))return;
+  if(mode==="check"){const v=inf.ta&&inf.ta.isConnected&&inf.ta.value.trim()?inf.ta.value.trim():(AIS.mine[inf.key]||"");
+    out.innerHTML=`<div class="aians aichkf"><label for="aim-${n}"><b>Apna answer yahan likho</b>${inf.marks?` <small class="note">(${inf.marks} marks)</small>`:""}</label><textarea id="aim-${n}" rows="5" maxlength="4000" placeholder="Jaise exam mein likhoge, waise likho" data-aimine="${escH(inf.key)}">${escH(v)}</textarea><div class="row"><button type="button" class="btn small" data-aichkgo="${n}">Check karo</button><small class="note">AI ise model answer se milayega.</small></div></div>`;
+    try{document.getElementById("aim-"+n).focus()}catch(e){}return}
+  aiAsk(out,inf.key,{mode:"explain",src:"app",q:inf.q.slice(0,2900),ans:inf.ans.slice(0,3400),opts:inf.opts,picked:inf.picked,tags:inf.tags,subj:inf.subj,chap:inf.chap},n,[])}
+function aiInlineCheck(n){const inf=AIS.info[n],ta=document.getElementById("aim-"+n);if(!inf||!ta)return;const mine=ta.value.trim();
+  if(mine.length<3){alertBox("Pehle apna answer likho.");ta.focus();return}if(mine.length>4000){alertBox(AIWHY.toolong);return}
+  AIS.mine[inf.key]=mine;aiDoCheck(n)}
+function aiDoCheck(n){const inf=AIS.info[n],out=document.getElementById("aio-"+n);if(!inf||!out)return;const mine=AIS.mine[inf.key]||"";if(!mine){aiInline(n,"check");return}
+  if(!aiGate(out,"i"+n,()=>aiInline(n,"check")))return;
+  aiAsk(out,inf.key,{mode:"check",src:"app",q:inf.q.slice(0,2400),model:inf.ans.slice(0,3400),mine,marks:inf.marks,tags:inf.tags,subj:inf.subj,chap:inf.chap},n,[mine])}
+/* ---------- the AI Saathi page ---------- */
+function aiSubs(){let l=[];try{l=modeSubjects()}catch(e){l=KEYS}return l.filter(k=>SUBJ[k])}
+function aiPlanCtx(){const L=[],subs=aiSubs(),E=MODE!=="board"?EXAMS[CUREX()]:null;
+  L.push(`Class ${CLS}${E?" · preparing for "+E.name:" · CBSE board exams"}`);
+  if(E&&exDates[CUREX()])L.push(`Exam date: ${exDates[CUREX()]}`);
+  subs.forEach(s=>{let p="";try{p=SUBJ[s].units?pct(s)+"% of chapters ticked as done":""}catch(e){}const d=MODE==="board"?daysTo(s):null;
+    L.push(`${SUBJ[s].name}: ${[p,d!=null&&d>=0?`exam in ${d} days (${dates[s]})`:""].filter(Boolean).join(", ")||"no data yet"}`)});
+  const wk=Object.entries(att).map(([k,v])=>{const i=k.indexOf("|"),s=k.slice(0,i),c=k.slice(i+1);return {s,c,t:v[1],a:v[1]?Math.round(v[0]*100/v[1]):0}}).filter(x=>subs.includes(x.s)&&x.c&&x.c!=="General"&&x.t>=3&&x.a<70).sort((a,b)=>a.a-b.a).slice(0,8);
+  if(wk.length)L.push("Weak chapters (accuracy in practice): "+wk.map(x=>`${SUBJ[x.s].name} – ${x.c} (${x.a}%)`).join("; "));
+  let due=0;try{due=dueList().length}catch(e){}if(due)L.push(`Questions due for revision today: ${due}`);
+  return L.join("\n").slice(0,2900)}
+const aiF=(k,d)=>AIS.form[k]!=null?AIS.form[k]:(d==null?"":d);
+function aiLangSel(){const l=aiLang();return `<label for="aiLang">Jawab ki bhasha <select id="aiLang" class="ailang">${[["hinglish","Hinglish"],["english","English"],["hindi","हिंदी"]].map(([k,t])=>`<option value="${k}" ${k===l?"selected":""}>${t}</option>`).join("")}</select></label>`}
+function aiChOpts(s){const L=SUBJ[s]?(typeof ALLCH==="function"?ALLCH(s):CHAP[s]||[]):[],v=aiF("aiCh");return `<option value="">Koi bhi chapter</option>`+L.map(c=>`<option ${c===v?"selected":""}>${escH(c)}</option>`).join("")}
+function aiFormHTML(tab){const off=aiLeft()<=0?" disabled":"",go=(m,t)=>`<div class="row"><button type="button" class="btn" data-aigo="${m}"${off}>${t}</button>${aiLangSel()}</div>`;
+  if(tab==="doubt"){const s=aiF("aiSub");return `<label for="aiQ">Apna doubt likho</label><textarea id="aiQ" rows="4" maxlength="1500" placeholder="Jaise: Resistance aur resistivity mein kya fark hai?">${escH(aiF("aiQ"))}</textarea>
+    <div class="row"><label for="aiSub">Subject <select id="aiSub"><option value="">Koi bhi</option>${aiSubs().map(k=>`<option value="${k}" ${k===s?"selected":""}>${escH(SUBJ[k].name)}</option>`).join("")}</select></label><label for="aiCh">Chapter <select id="aiCh" ${s?"":"disabled"}>${aiChOpts(s)}</select></label></div>${go("doubt","Poochho")}`}
+  if(tab==="explain")return `<p class="note" style="margin:0">Practice mein kisi bhi answer ke neeche <b>✨ AI se samjho</b> button hai; wahan se aur aasaan hai. Yahan koi bhi question paste kar sakte ho.</p>
+    <label for="aiEQ">Question</label><textarea id="aiEQ" rows="4" maxlength="3000" placeholder="Question yahan likho ya paste karo">${escH(aiF("aiEQ"))}</textarea>
+    <label for="aiEA">Sahi answer ya solution (agar pata ho)</label><textarea id="aiEA" rows="3" maxlength="3000" placeholder="Optional">${escH(aiF("aiEA"))}</textarea>${go("explain","Samjhao")}`;
+  if(tab==="check"){const mk=+aiF("aiCM",0)||0;return `<label for="aiCQ">Question</label><textarea id="aiCQ" rows="3" maxlength="2500" placeholder="Jis question ka answer likha hai">${escH(aiF("aiCQ"))}</textarea>
+    <label for="aiCM">Kitne marks ka? <select id="aiCM"><option value="0">Pata nahi</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===mk?"selected":""}>${n} marks</option>`).join("")}</select></label>
+    <label for="aiCA">Tumhara answer</label><textarea id="aiCA" rows="6" maxlength="4000" placeholder="Jaise exam mein likhoge, waise likho">${escH(aiF("aiCA"))}</textarea>
+    <label for="aiCK">Model answer (agar hai; optional)</label><textarea id="aiCK" rows="3" maxlength="3500" placeholder="Book ya teacher ka answer, agar paas ho">${escH(aiF("aiCK"))}</textarea>${go("check","Check karo")}`}
+  const hrs=+aiF("aiPH",plan2&&plan2.hours?plan2.hours:3)||3,dy=+aiF("aiPD",7)||7;
+  return `<p class="note" style="margin:0">App tumhare subjects, exam dates, progress aur weak chapters AI ko batayega, taaki plan tumhare hisaab se bane. Naam ya koi personal detail nahi jaati.</p>
+    <details class="aictxd"><summary>Dekho kya bheja jaayega</summary><pre class="aictx" data-nomath>${escH(aiPlanCtx())}</pre></details>
+    <div class="row"><label for="aiPH">Roz kitne ghante? <select id="aiPH">${[1,2,3,4,5,6,8,10].map(n=>`<option value="${n}" ${n===hrs?"selected":""}>${n}</option>`).join("")}</select></label><label for="aiPD">Kitne din ka plan? <select id="aiPD">${[3,5,7].map(n=>`<option value="${n}" ${n===dy?"selected":""}>${n} din</option>`).join("")}</select></label></div>
+    <label for="aiPI">Apne din ke baare mein batao (optional)</label><textarea id="aiPI" rows="3" maxlength="1500" placeholder="Jaise: School 8 se 2 baje tak, tuition 5 se 7. Physics numericals mein dikkat hoti hai.">${escH(aiF("aiPI"))}</textarea>${go("plan","Plan banao")}
+    <p class="note" style="margin:0">Poore exam tak ka chapter-wise plan: <button type="button" class="linkbtn" data-go="myplan">My study plan</button></p>`}
+function aiOffHTML(why){const T={setup:["AI Saathi jald aa raha hai","AI abhi chalu nahi hua hai. App banane wale ise set up kar rahe hain. Tab tak Notes, NCERT corner aur Question bank ka use karo."],
+  paused:["AI Saathi abhi band hai","App banane walon ne AI ko kuch der ke liye band kiya hai. Baaki app chal raha hai."],
+  notsite:["AI sirf website par chalta hai",`Ye copy internet wali website nahi hai, isliye isme AI nahi chal sakta. AI ke liye kholo: <a href="https://${MAINHOST}/#ai" target="_blank" rel="noopener">${MAINHOST}</a>`],
+  offline:["Internet nahi hai","AI ke liye internet chahiye. Baaki app bina internet ke chalta rahega."],
+  quota:["Aaj ka free AI khatam","Aaj sab students ne milkar free AI ka poora hissa use kar liya. Kal subah 5:30 baje se phir chalega."],
+  key:["AI se jud nahi paa rahe","App banane walon ko bata do (code: key)."],model:["AI model nahi mil raha","App banane walon ko bata do (code: model)."],
+  busy:["AI abhi busy hai","Ek minute baad phir try karo."],down:["AI service abhi nahi mil rahi","Thodi der baad phir try karo."]}[why]||["AI service abhi nahi mil rahi","Thodi der baad phir try karo."];
+  return `<div class="card aioff"><h2>${T[0]}</h2><p>${T[1]}</p>${why==="notsite"?"":`<button type="button" class="btn ghost small" data-aicheck="1">Phir check karo</button>`}</div>`}
+const AIUSE=`<div class="card"><h2>Kya kar sakte ho</h2><ul class="aitips"><li><b>Doubt poochho:</b> kisi bhi chapter ka sawaal, apni bhasha mein.</li><li><b>Question samjhao:</b> Practice, Question bank, NCERT corner aur tests mein har answer ke neeche <b>✨ AI se samjho</b> button hai.</li><li><b>Mera answer check karo:</b> likhne wale questions mein apna answer likho; AI marks, kami aur behtar answer batayega.</li><li><b>Study plan banao:</b> tumhare exam dates aur weak chapters ke hisaab se agle kuch din ka plan.</li><li>AI galti kar sakta hai. Exam ke liye NCERT book aur teacher ki baat sabse upar.</li></ul></div>`;
+function renderAI(){const box=document.getElementById("aiBox");if(!box)return;
+  if(!AIS.st){box.innerHTML=`<div class="card"><p class="note" role="status" style="margin:0">AI ka status dekh rahe hain…</p></div>`;aiStatus();return}
+  renderAI0();if(Date.now()-AIS.st.t>(aiOn()?6e5:3e4))aiStatus(true)}
+function renderAI0(){const box=document.getElementById("aiBox");if(!box)return;const st=AIS.st||{on:false,why:"down"};
+  if(!st.on){box.innerHTML=aiOffHTML(st.why)+AIUSE;return}
+  if(!aiOK()){box.innerHTML=`<div class="card">${aiConsentHTML("page")}</div>${AIUSE}`;return}
+  if(AIS.pre.doubt){AIS.form.aiQ=AIS.pre.doubt;AIS.pre.doubt="";AIS.tab="doubt"}
+  const tab=AIS.tab,left=aiLeft(),k="page-"+tab;
+  box.innerHTML=`<div class="card aitop"><span class="aion"><i class="aidot" aria-hidden="true"></i>AI chalu hai</span><span data-nomath>Aaj bache: <b data-aileft>${left}</b>/${AI_DAY}</span><span class="note" style="margin:0">Free · sawaal save nahi hote</span></div>
+  ${left<=0?`<div class="aierr" role="status">${AIWHY.limit}</div>`:""}
+  <div class="card"><div class="chtabs aitabs" role="tablist" aria-label="AI Saathi se kya karna hai" style="--c:var(--tint)">${AITABS.map(([t,l])=>`<button type="button" role="tab" id="aitab-${t}" class="pill chtab ${t===tab?"on":""}" data-aitab="${t}" aria-selected="${t===tab}" aria-controls="aipanel" tabindex="${t===tab?0:-1}">${l}</button>`).join("")}</div>
+   <div class="aiform" role="tabpanel" id="aipanel" aria-labelledby="aitab-${tab}">${aiFormHTML(tab)}</div></div>
+  <div id="aio-page" class="aiout" aria-live="polite" data-aikey="${k}">${AIS.res[k]?aiAnsHTML(AIS.res[k],k,"page"):""}</div>
+  <p class="note">AI ka jawab galat bhi ho sakta hai: NCERT se milao. Tumhare sawaal kahin save nahi hote; sirf aaj ki ginti is phone mein rehti hai.${/^https?:$/.test(location.protocol)?` <a href="privacy.html#ai" target="_blank" rel="noopener">Privacy</a>`:""}</p>`}
+function aiPage(){const tab=AIS.tab,out=document.getElementById("aio-page");if(!out)return;const g=id=>{const el=document.getElementById(id);return el?el.value.trim():""};
+  let body={mode:tab,src:"page"},typed=[],err="";
+  if(tab==="doubt"){body.q=g("aiQ");const s=g("aiSub");if(s&&SUBJ[s]){body.subj=SUBJ[s].name;if(g("aiCh"))body.chap=g("aiCh")}typed=[body.q];if(!body.q)err="Pehle apna doubt likho."}
+  if(tab==="explain"){body.q=g("aiEQ");body.ans=g("aiEA");typed=[body.q,body.ans];if(!body.q)err="Pehle question likho ya paste karo."}
+  if(tab==="check"){body.q=g("aiCQ");body.mine=g("aiCA");body.model=g("aiCK");body.marks=+g("aiCM")||0;typed=[body.q,body.mine,body.model];if(!body.q)err="Pehle question likho.";else if(body.mine.length<3)err="Apna answer likho."}
+  if(tab==="plan"){body.ctx=aiPlanCtx();body.info=g("aiPI");body.hours=+g("aiPH")||3;body.days=+g("aiPD")||7;typed=[body.info];
+    body.today=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}
+  if(err){alertBox(err);return}
+  if(!aiGate(out,"page",()=>{renderAI0();aiPage()}))return;
+  aiAsk(out,"page-"+tab,body,"page",typed)}
+function renderAIHome(){const box=document.getElementById("aiHome");if(!box)return;const on=aiOn();box.hidden=!on;
+  box.innerHTML=on?`<button type="button" class="hcta aihome" data-go="ai"><span class="hti big">${icon("ai")}</span><span class="htx"><small>Naya · AI Saathi</small><b>Doubt hai? AI se poochho</b><small data-nomath>Question samjho, answer check karao, study plan banao · aaj ${aiLeft()}/${AI_DAY} bache</small></span><span class="hgo" aria-hidden="true">›</span></button>`:""}
+async function aiCopy(key){const r=AIS.res[key];if(!r)return;const t=r.text;
+  try{await navigator.clipboard.writeText(t);alertBox("Copy ho gaya.")}catch(e){try{const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();alertBox("Copy ho gaya.")}catch(_){alertBox("Copy nahi ho paaya.")}}}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.aiexp)aiInline(+d.aiexp,"explain");
+  if(d.aichk)aiInline(+d.aichk,"check");
+  if(d.aichkgo)aiInlineCheck(+d.aichkgo);
+  if(d.aiagree)aiAgree(d.aiagree);
+  if(d.aistop){AIS.stop=true;try{AIS.ctl&&AIS.ctl.abort()}catch(_){}}
+  if(d.aicopy)aiCopy(d.aicopy);
+  if(d.aigo)aiPage();
+  if(d.aiagain!=null){if(d.aiagain==="page")aiPage();else{const n=+d.aiagain,inf=AIS.info[n];if(inf){if(AIS.lm[inf.key]==="check")aiDoCheck(n);else aiInline(n,"explain")}}}
+  if(d.aitab){AIS.tab=d.aitab;store.set("bph_aitab",AIS.tab);renderAI0();try{document.getElementById("aitab-"+AIS.tab).focus()}catch(_){}}
+  if(d.aicheck){const box=document.getElementById("aiBox");if(box)box.innerHTML=`<div class="card"><p class="note" role="status" style="margin:0">Check kar rahe hain…</p></div>`;aiStatus(true)}
+  if(d.aidbt!=null){const x=doubts[+d.aidbt];if(x){AIS.pre.doubt=x.t;AIS.form.aiSub="";AIS.form.aiCh="";AIS.res["page-doubt"]=null;AIS.tab="doubt";go("ai")}}
+});
+document.addEventListener("keydown",e=>{const t=e.target;if(!t||!t.dataset||t.dataset.aitab==null)return;const i=AITABS.findIndex(([k])=>k===t.dataset.aitab);let j=-1;
+  if(e.key==="ArrowRight")j=(i+1)%AITABS.length;else if(e.key==="ArrowLeft")j=(i+AITABS.length-1)%AITABS.length;else if(e.key==="Home")j=0;else if(e.key==="End")j=AITABS.length-1;
+  if(j<0)return;e.preventDefault();AIS.tab=AITABS[j][0];store.set("bph_aitab",AIS.tab);renderAI0();try{document.getElementById("aitab-"+AIS.tab).focus()}catch(_){}});
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.id)return;
+  if(t.dataset&&t.dataset.aitick!=null){const b=document.querySelector(`[data-aiagree="${t.dataset.aitick}"]`);if(b)b.disabled=!t.checked}
+  if(t.id==="aiLang")store.set("bph_ailang",t.value);
+  if(/^ai(Sub|Ch|CM|PH|PD)$/.test(t.id)){AIS.form[t.id]=t.value;if(t.id==="aiSub"){AIS.form.aiCh="";const c=document.getElementById("aiCh");if(c){c.innerHTML=aiChOpts(t.value);c.disabled=!t.value}}}});
+document.addEventListener("input",e=>{const t=e.target;if(!t||!t.id)return;if(/^ai(Q|EQ|EA|CQ|CA|CK|PI)$/.test(t.id))AIS.form[t.id]=t.value;if(t.dataset&&t.dataset.aimine)AIS.mine[t.dataset.aimine]=t.value});
+window.addEventListener("online",()=>{if(AIS.st&&!AIS.st.on&&AIS.st.why==="offline")aiStatus(true)});
+setTimeout(()=>{try{aiStatus()}catch(e){}},1500);
+
 var RUNID=(window.__RUNID=(window.__RUNID||0)+1),INITBOOT=true,
   INITQ=KEYS.map(k=>()=>renderSubject(k)).concat([()=>renderTracker(),()=>renderPYQ(),()=>renderTest(),()=>renderQuiz(),()=>renderImp(),()=>renderBuilder(),()=>renderPapers(),()=>renderExam(),()=>renderMistakes(),()=>renderStats(),()=>renderFocus(),()=>renderFormulas(),()=>renderCorner(),()=>renderPlanner(),()=>renderMock(),()=>renderNotes(),()=>renderNcert(),()=>renderBank(),()=>syncLabels()]);
 function initFlush(){while(INITQ.length){const f=INITQ.shift();try{f()}catch(e){console.error(e)}}}
@@ -2685,6 +2915,6 @@ INITBOOT=false;setTimeout(initDrain,50);
 try{const bt=document.getElementById("fxBoot");if(bt)setTimeout(()=>bt.classList.add("done"),350)}catch(e){}
 document.addEventListener("pointermove",e=>{if(document.documentElement.dataset.skin!=="future"||e.pointerType!=="mouse")return;const el=e.target.closest&&e.target.closest(".card,.qt2,.subcard,.stcard");if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty("--mx",(e.clientX-r.left)+"px");el.style.setProperty("--my",(e.clientY-r.top)+"px")},{passive:true});
 
-;(function(){const ex={go:()=>go,MK:()=>MK,EXSEL:()=>EXSEL,renderAllX:()=>renderAllX,renderMock:()=>renderMock,mockPick:()=>mockPick,mockRows:()=>mockRows,EXAMS:()=>EXAMS,parseNum:()=>parseNum,alertBox:()=>alertBox,STREAM:()=>STREAM,MODE:()=>MODE,KEYS:()=>KEYS,GQ:()=>GQ,BANK:()=>BANK,SUBJ:()=>SUBJ,BANKRAW:()=>BANKRAW,fsData:()=>fsData,ALLCH:()=>ALLCH,modeSubjects:()=>modeSubjects,chTopics:()=>chTopics,chBank:()=>chBank,qTopic:()=>qTopic,JL_M:()=>JL_M,LV:()=>LV,lvPool:()=>lvPool,lvBuild:()=>lvBuild,lvCheck:()=>lvCheck,lvTyped:()=>lvTyped,lvScore:()=>lvScore,lvLevel:()=>lvLevel,lvNums:()=>lvNums,lvIsNum:()=>lvIsNum,lvNumMatch:()=>lvNumMatch,lvStart:()=>lvStart,addMistake:()=>addMistake,lvGenItem:()=>lvGenItem,ntHits:()=>ntHits,fsHits:()=>fsHits,NCST:()=>NCST,FSS:()=>FSS,lvNcOf:()=>lvNcOf,lvNoteItems:()=>lvNoteItems,chNC:()=>chNC,parseNotes:()=>parseNotes,CHAP:()=>CHAP,seededFor:()=>seededFor};for(const k in ex){try{Object.defineProperty(window,k,{get:ex[k],configurable:true})}catch(_){}}})();
+;(function(){const ex={go:()=>go,MK:()=>MK,EXSEL:()=>EXSEL,renderAllX:()=>renderAllX,renderMock:()=>renderMock,mockPick:()=>mockPick,mockRows:()=>mockRows,EXAMS:()=>EXAMS,parseNum:()=>parseNum,alertBox:()=>alertBox,STREAM:()=>STREAM,MODE:()=>MODE,KEYS:()=>KEYS,GQ:()=>GQ,BANK:()=>BANK,SUBJ:()=>SUBJ,BANKRAW:()=>BANKRAW,fsData:()=>fsData,ALLCH:()=>ALLCH,modeSubjects:()=>modeSubjects,chTopics:()=>chTopics,chBank:()=>chBank,qTopic:()=>qTopic,JL_M:()=>JL_M,LV:()=>LV,lvPool:()=>lvPool,lvBuild:()=>lvBuild,lvCheck:()=>lvCheck,lvTyped:()=>lvTyped,lvScore:()=>lvScore,lvLevel:()=>lvLevel,lvNums:()=>lvNums,lvIsNum:()=>lvIsNum,lvNumMatch:()=>lvNumMatch,lvStart:()=>lvStart,addMistake:()=>addMistake,lvGenItem:()=>lvGenItem,ntHits:()=>ntHits,fsHits:()=>fsHits,NCST:()=>NCST,FSS:()=>FSS,lvNcOf:()=>lvNcOf,lvNoteItems:()=>lvNoteItems,chNC:()=>chNC,parseNotes:()=>parseNotes,CHAP:()=>CHAP,seededFor:()=>seededFor,AIS:()=>AIS,aiStatus:()=>aiStatus,aiScan:()=>aiScan,aiFmt:()=>aiFmt,aiPlanCtx:()=>aiPlanCtx};for(const k in ex){try{Object.defineProperty(window,k,{get:ex[k],configurable:true})}catch(_){}}})();
 };
 window.__APP();
