@@ -9,15 +9,23 @@ then a stream (Classes 11 and 12) and a board or entrance mode (JEE, NEET, NDA, 
 - **Class 10:** Maths, Science, Social Science, English and Hindi A or B for the 2027 board exam (Phase 1 from
   16 February 2027), plus a JEE/NEET foundation challenge.
 - **Class 11:** every stream, with school-exam notes and an early start on JEE, NEET and other entrance exams.
-  Commerce students also get the **Journal Entry Lab** (Practice menu): run a small shop for three months,
+  Commerce students also get the **Journal Entry Lab** (Tests tab): run a small shop for three months,
   pass 24 journal entries and watch the ledger and trial balance update.
 - **Class 12:** boards and entrance exams with notes, NCERT, PYQs, papers and mocks.
-- **Level practice** (Practice menu, every class and stream): pick a chapter or a topic, then Easy, Medium or
+- **Level practice** (Tests tab, every class and stream): pick a chapter or a topic, then Easy, Medium or
   Hard. Each level has 10 questions (MCQ, fill in the blank, one-word, numerical, assertion–reason, short,
   long and case-based), and every wrong answer adds one more question, up to 10 extra.
-- **AI Saathi** (Learn menu, and a button under every answer): ask a doubt, get any question explained,
+- **AI Saathi** (AI tab, and a button under every answer): ask a doubt, get any question explained,
   get a written answer checked with marks, or make a study plan. Free, 20 questions a day per phone, answers in
   Hinglish, English or Hindi. It needs a one-time setup (see "AI Saathi setup" below); until then it says "coming soon".
+- **Works like a study app:** on a phone, five tabs sit at the bottom (Home, Padhai, Tests, Revise, AI), with search,
+  streak and profile at the top; on a laptop the same sections are in the side menu. Search (🔍, or the `/` key)
+  finds chapters, topics, formulas, notes, questions and pages. Home has a "Continue learning" card and quick buttons.
+- **Every chapter is a course:** steps in order (story for Class 9, topics, notes, video lesson, formulas or key facts,
+  NCERT questions, practice, PYQs, chapter test), each with "Mark as done" and a progress bar. The video step opens
+  the free NCERT Official YouTube channel and explains the DIKSHA QR codes in NCERT books; it needs internet.
+- **My results** (Tests tab): score trend, accuracy by subject, the chapters to fix first, time per question and a
+  report for every test.
 
 Made by **Yash** and **Bhavishya**. The Y and B on the open book in the logo are our initials.
 
